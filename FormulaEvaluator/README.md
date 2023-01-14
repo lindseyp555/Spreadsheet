@@ -14,3 +14,5 @@ Copyright: CS 3500 and Lindsey Peterson. This work may not be copied for use in 
 #Consulted peers:
 
 #References:
+1. C# foreach loop - https://www.w3schools.com/cs/cs_foreach_loop.php
+2. type comparisons - https://learn.microsoft.com/en-us/dotnet/api/system.object.gettype?view=net-7.0

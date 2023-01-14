@@ -1,2 +1,5 @@
-﻿// See https://aka.ms/new-console-template for more information
-Console.WriteLine("Hello, World!");
+﻿using FormulaEvaluator;
+
+if (!(Evaluator.Evaluate("5+5") == 10)) Console.WriteLine("Test 1 failed");
+if (!(Evaluator.Evaluate("5*5") == 25)) Console.WriteLine("Test 2 failed");
+if (!(Evaluator.Evaluate("5/5") == 1)) Console.WriteLine("Test 3 failed");
