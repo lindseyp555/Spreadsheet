@@ -13,17 +13,33 @@ namespace FormulaEvaluator
         /// <returns> The value of the given infix expression. </returns>
         public static int Evaluate(string expression)
         {
-            Stack<string> valStack = new Stack<string>();
+            Stack<int> valStack = new Stack<int>();
             Stack<string> operatorStack = new Stack<string>();
             string[] substrings = Regex.Split(expression, "(\\()|(\\))|(-)|(\\+)|(\\*)|(/)");
             foreach (string substring in substrings) // I referred to w3schools.com to learn how to make this loop
             {
-                if (substring.GetType().Equals(typeof(int))) // I referred to learn.microsoft.com to learn how to compare types
+                if (Int32.TryParse(substring, out int i)) // I referred to learn.microsoft.com to learn how to compare types and parse and tryparse methods
                 {
-                    //call a method designed to handle the integer cases
+                    Evaluate(i, valStack, operatorStack);
                 }
             }
             return 0;
+        }
+
+        /// <summary>
+        /// Handles the case where the next item in the expression is an integer.
+        /// </summary>
+        /// <param name="currentNum">The integer in the infix expression we are looking at.</param>
+        /// <param name="valStack">The stack holding the values in the infix expression.</param>
+        /// <param name="operatorStack">The stack holding the operators in the infix expression.</param>
+        /// <returns>none</returns>
+        private static void Evaluate(int currentNum, Stack<int> valStack, Stack<string> operatorStack)
+        {
+            if (operatorStack.Peek() == "/" || operatorStack.Peek() == "*")
+            {
+                string nextOperator = operatorStack.Pop();
+                int prevVal = valStack.Pop();
+            }
         }
 
     }
