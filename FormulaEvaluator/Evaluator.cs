@@ -22,6 +22,11 @@ namespace FormulaEvaluator
                 {
                     Evaluate(i, valStack, operatorStack);
                 }
+
+                if (substring.Equals("*") || substring.Equals("/") || substring.Equals("("))
+                {
+                    operatorStack.Push(substring);
+                }
             }
             return 0;
         }
@@ -35,10 +40,23 @@ namespace FormulaEvaluator
         /// <returns>none</returns>
         private static void Evaluate(int currentNum, Stack<int> valStack, Stack<string> operatorStack)
         {
-            if (operatorStack.Peek() == "/" || operatorStack.Peek() == "*")
+            if (operatorStack.Peek().Equals("/") || operatorStack.Peek().Equals("*")) /// works I'm pretty sure, but find a neater way if time
             {
                 string nextOperator = operatorStack.Pop();
                 int prevVal = valStack.Pop();
+                if (operatorStack.Peek().Equals("/"))
+                {
+                    valStack.Push(prevVal / currentNum);
+                }
+                else
+                {
+                    valStack.Push(prevVal * currentNum);
+                }
+            }
+
+            else
+            {
+                valStack.Push(currentNum);
             }
         }
 
