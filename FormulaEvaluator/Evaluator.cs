@@ -71,7 +71,7 @@ namespace FormulaEvaluator
         /// <returns>none</returns>
         private static void EvaluateInt(int currentNum, Stack<int> valStack, Stack<string> operatorStack)
         {
-            if (operatorStack.Peek().Equals("/") || operatorStack.Peek().Equals("*")) /// works I'm pretty sure, but find a neater way if time
+            if (operatorStack.Peek() == "/" || operatorStack.Peek() == "*") /// works I'm pretty sure, but find a neater way if time
             {
                 MultOrDivide(currentNum, valStack, operatorStack);
             }
