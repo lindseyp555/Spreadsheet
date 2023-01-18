@@ -36,8 +36,13 @@ namespace FormulaEvaluator
 
                 if (substring.Equals("+") || substring.Equals("-"))
                 {
-                    AddOrSubtract(valStack, operatorStack);
-                    operatorStack.Push(substring);
+                    if (operatorStack.TryPeek(out string nextOp))
+                    {
+                        if (nextOp.Equals("+") || nextOp.Equals("-"))
+                        AddOrSubtract(valStack, operatorStack);
+                    }
+                    else
+                        operatorStack.Push(substring);
                 }
 
                 if (substring.Equals("*") || substring.Equals("/") || substring.Equals("("))
@@ -50,14 +55,9 @@ namespace FormulaEvaluator
                     EvaluateRightPar(valStack, operatorStack);
                 }
             }
-            string finalOperator = operatorStack.Peek();
-            if (finalOperator != null)
+            if (operatorStack.TryPeek(out string finalOperator))
             {
                 AddOrSubtract(valStack, operatorStack);
-            }
-            else
-            {
-                operatorStack.Pop();
             }
             return valStack.Pop();
         }
@@ -71,6 +71,11 @@ namespace FormulaEvaluator
         /// <returns>none</returns>
         private static void EvaluateInt(int currentNum, Stack<int> valStack, Stack<string> operatorStack)
         {
+            if (!operatorStack.TryPeek(out string currentOp))
+            {
+                valStack.Push(currentNum);
+                return;
+            }
             if (operatorStack.Peek() == "/" || operatorStack.Peek() == "*") /// works I'm pretty sure, but find a neater way if time
             {
                 MultOrDivide(currentNum, valStack, operatorStack);
@@ -89,12 +94,16 @@ namespace FormulaEvaluator
         /// <param name="operatorStack">The operator stack used for the whole computation.</param>
         private static void EvaluateRightPar(Stack<int> valStack, Stack<string> operatorStack)
         {
-            if (operatorStack.Peek().Equals("+") || operatorStack.Peek().Equals("-"))
+            if (!operatorStack.TryPeek(out string currentOp))
+            {
+                return;
+            }
+            if (currentOp.Equals("+") || currentOp.Equals("-"))
             {
                 AddOrSubtract(valStack, operatorStack);
             }
             operatorStack.Pop();
-            if (operatorStack.Peek().Equals("*") || operatorStack.Peek().Equals("/"))
+            if (currentOp.Equals("*") || currentOp.Equals("/"))
             {
                 MultOrDivide(valStack.Pop(), valStack, operatorStack);
             }
