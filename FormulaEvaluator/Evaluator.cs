@@ -7,38 +7,59 @@ namespace FormulaEvaluator
     /// </summary>
     public static class Evaluator
     {
+
+        public delegate int Lookup(string variableName);
+
         /// <summary>
         /// Takes in a string infix expression and evaluates it.
         /// </summary>
         /// <returns> The value of the given infix expression. </returns>
-        public static int Evaluate(string expression)
+        public static int Evaluate(string expression, Lookup variableEvaluator)
         {
             Stack<int> valStack = new Stack<int>();
             Stack<string> operatorStack = new Stack<string>();
             string[] substrings = Regex.Split(expression, "(\\()|(\\))|(-)|(\\+)|(\\*)|(/)");
-            foreach (string substring in substrings) // I referred to w3schools.com to learn how to make this loop
+            foreach (string substring in substrings) /// I referred to w3schools.com to learn how to make this loop
             {
-                if (Int32.TryParse(substring, out int i)) // I referred to learn.microsoft.com to learn how to compare types and parse and tryparse methods
+                substring.Trim(); /// peer told me about this method
+                if (Int32.TryParse(substring, out int integer)) /// I referred to learn.microsoft.com to learn how to compare types and parse and tryparse methods
                 {
-                    Evaluate(i, valStack, operatorStack);
+                    EvaluateInt(integer, valStack, operatorStack);
+                }
+
+                if (char.IsLetter(substring.FirstOrDefault())) /// found on StackOverflow.com
+                {
+                    int variableVal = variableEvaluator(substring);
+                    EvaluateInt(variableVal, valStack, operatorStack);
+                }
+
+                if (substring.Equals("+") || substring.Equals("-"))
+                {
+                    AddOrSubtract(valStack, operatorStack);
+                    operatorStack.Push(substring);
                 }
 
                 if (substring.Equals("*") || substring.Equals("/") || substring.Equals("("))
                 {
                     operatorStack.Push(substring);
                 }
+
+                if (substring.Equals(")"))
+                {
+                    EvaluateRightPar(valStack, operatorStack);
+                }
             }
             return 0;
         }
 
         /// <summary>
-        /// Handles the case where the next item in the expression is an integer.
+        /// Part of the larger Evaluate algorithm. Handles the case where the next item in the expression is an integer.
         /// </summary>
         /// <param name="currentNum">The integer in the infix expression we are looking at.</param>
         /// <param name="valStack">The stack holding the values in the infix expression.</param>
         /// <param name="operatorStack">The stack holding the operators in the infix expression.</param>
         /// <returns>none</returns>
-        private static void Evaluate(int currentNum, Stack<int> valStack, Stack<string> operatorStack)
+        private static void EvaluateInt(int currentNum, Stack<int> valStack, Stack<string> operatorStack)
         {
             if (operatorStack.Peek().Equals("/") || operatorStack.Peek().Equals("*")) /// works I'm pretty sure, but find a neater way if time
             {
@@ -58,6 +79,36 @@ namespace FormulaEvaluator
             {
                 valStack.Push(currentNum);
             }
+        }
+
+        /// <summary>
+        /// Handles the evaluation case where the current token is a right parenthesis
+        /// </summary>
+        /// <param name="valStack">The value stack used for the whole computation.</param>
+        /// <param name="operatorStack">The operator stack used for the whole computation.</param>
+        private static void EvaluateRightPar(Stack<int> valStack, Stack<string> operatorStack)
+        {
+
+        }
+
+        /// <summary>
+        /// Adds or subtracts two numbers at the top of the value stack accordingly.
+        /// </summary>
+        /// <param name="valStack">The value stack used for the whole computation.</param>
+        /// <param name="operatorStack">The operator stack used for the whole computation.</param>
+        private static void AddOrSubtract(Stack<int> valStack, Stack<string> operatorStack)
+        {
+
+        }
+
+        /// <summary>
+        /// Multiplies or divides two numbers at the top of the value stack accordingly.
+        /// </summary>
+        /// <param name="valStack">The value stack used for the whole computation.</param>
+        /// <param name="operatorStack">The operator stack used for the whole computation.</param>
+        private static void MultOrDivide(Stack<int> valStack, Stack<string> operatorStack)
+        {
+
         }
 
     }

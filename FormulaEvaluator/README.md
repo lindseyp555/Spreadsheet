@@ -3,7 +3,7 @@ Partner: None
 Course: CS 3500, University of Utah, School of Computing
 Github ID: lindseyp555
 Repo: Spreadsheet
-Date: 13-1-2023
+Date: 17-1-2023
 Project: Formula Evaluator
 Copyright: CS 3500 and Lindsey Peterson. This work may not be copied for use in Academic Coursework.
 
@@ -13,6 +13,7 @@ Copyright: CS 3500 and Lindsey Peterson. This work may not be copied for use in 
 
 #Consulted peers:
 Emma Luk
+Ashlyn Hansen
 
 #References:
 1. C# foreach loop - https://www.w3schools.com/cs/cs_foreach_loop.php
