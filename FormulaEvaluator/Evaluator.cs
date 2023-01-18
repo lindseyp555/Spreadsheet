@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Data.SqlTypes;
+using System.Text.RegularExpressions;
 
 namespace FormulaEvaluator
 {
@@ -49,7 +50,16 @@ namespace FormulaEvaluator
                     EvaluateRightPar(valStack, operatorStack);
                 }
             }
-            return 0;
+            string finalOperator = operatorStack.Peek();
+            if (finalOperator != null)
+            {
+                AddOrSubtract(valStack, operatorStack);
+            }
+            else
+            {
+                operatorStack.Pop();
+            }
+            return valStack.Pop();
         }
 
         /// <summary>
@@ -63,16 +73,7 @@ namespace FormulaEvaluator
         {
             if (operatorStack.Peek().Equals("/") || operatorStack.Peek().Equals("*")) /// works I'm pretty sure, but find a neater way if time
             {
-                string nextOperator = operatorStack.Pop();
-                int prevVal = valStack.Pop();
-                if (operatorStack.Peek().Equals("/"))
-                {
-                    valStack.Push(prevVal / currentNum);
-                }
-                else
-                {
-                    valStack.Push(prevVal * currentNum);
-                }
+                MultOrDivide(currentNum, valStack, operatorStack);
             }
 
             else
@@ -88,7 +89,15 @@ namespace FormulaEvaluator
         /// <param name="operatorStack">The operator stack used for the whole computation.</param>
         private static void EvaluateRightPar(Stack<int> valStack, Stack<string> operatorStack)
         {
-
+            if (operatorStack.Peek().Equals("+") || operatorStack.Peek().Equals("-"))
+            {
+                AddOrSubtract(valStack, operatorStack);
+            }
+            operatorStack.Pop();
+            if (operatorStack.Peek().Equals("*") || operatorStack.Peek().Equals("/"))
+            {
+                MultOrDivide(valStack.Pop(), valStack, operatorStack);
+            }
         }
 
         /// <summary>
@@ -98,7 +107,18 @@ namespace FormulaEvaluator
         /// <param name="operatorStack">The operator stack used for the whole computation.</param>
         private static void AddOrSubtract(Stack<int> valStack, Stack<string> operatorStack)
         {
-
+            int firstVal = valStack.Pop();
+            int secondVal = valStack.Pop();
+            if (operatorStack.Peek().Equals("+"))
+            {
+                operatorStack.Pop();
+                valStack.Push(firstVal + secondVal);
+            }
+            else
+            {
+                operatorStack.Pop();
+                valStack.Push(firstVal - secondVal);
+            }
         }
 
         /// <summary>
@@ -106,9 +126,18 @@ namespace FormulaEvaluator
         /// </summary>
         /// <param name="valStack">The value stack used for the whole computation.</param>
         /// <param name="operatorStack">The operator stack used for the whole computation.</param>
-        private static void MultOrDivide(Stack<int> valStack, Stack<string> operatorStack)
+        private static void MultOrDivide(int currentNum, Stack<int> valStack, Stack<string> operatorStack)
         {
-
+            string nextOperator = operatorStack.Pop();
+            int prevVal = valStack.Pop();
+            if (nextOperator.Equals("/"))
+            {
+                valStack.Push(prevVal / currentNum);
+            }
+            else
+            {
+                valStack.Push(prevVal * currentNum);
+            }
         }
 
     }
