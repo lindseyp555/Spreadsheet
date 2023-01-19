@@ -3,17 +3,19 @@ Partner: None
 Course: CS 3500, University of Utah, School of Computing
 Github ID: lindseyp555
 Repo: Spreadsheet
-Date: 18-1-2023
+Date: 19-1-2023
 Project: Formula Evaluator
 Copyright: CS 3500 and Lindsey Peterson. This work may not be copied for use in Academic Coursework.
 
 #Comments to evaluators:
 
 #Assignment specific topics:
+Evaluating infix expressions, delegates to handle variable case, throwing exceptions when input is a bad argument
 
 #Consulted peers:
 Emma Luk
 Ashlyn Hansen
+Josh Wright
 
 #References:
 1. C# foreach loop - https://www.w3schools.com/cs/cs_foreach_loop.php

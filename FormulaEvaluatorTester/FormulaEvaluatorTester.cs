@@ -71,3 +71,48 @@ catch (ArgumentException)
 {
     Console.WriteLine("Test 18 passed");
 }
+
+try
+{
+    Evaluator.Evaluate("5**6", null);
+}
+catch (ArgumentException)
+{
+    Console.WriteLine("Test 19 passed");
+}
+
+try
+{
+    Evaluator.Evaluate("5*6-", null);
+}
+catch (ArgumentException)
+{
+    Console.WriteLine("Test 20 passed");
+}
+
+try
+{
+    Evaluator.Evaluate("4++3", null);
+}
+catch (ArgumentException)
+{
+    Console.WriteLine("Test 21 passed");
+}
+
+try
+{
+    Evaluator.Evaluate("4--3", null);
+}
+catch (ArgumentException)
+{
+    Console.WriteLine("Test 22 passed");
+}
+
+try
+{
+    Evaluator.Evaluate("4//3", null);
+}
+catch (ArgumentException)
+{
+    Console.WriteLine("Test 23 passed");
+}

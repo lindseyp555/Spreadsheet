@@ -23,6 +23,10 @@ namespace FormulaEvaluator
             foreach (string substring in substrings) /// I referred to w3schools.com to learn how to make this loop
             {
                 substring.Trim(); /// peer told me about this method
+                if (substring.Equals(""))
+                {
+                    continue;
+                }
                 if (Int32.TryParse(substring, out int integer)) /// I referred to learn.microsoft.com to learn how to compare types and parse and tryparse methods
                 {
                     EvaluateInt(integer, valStack, operatorStack);
@@ -31,7 +35,16 @@ namespace FormulaEvaluator
 
                 if (char.IsLetter(substring.FirstOrDefault())) /// found on StackOverflow.com
                 {
-                    int variableVal = variableEvaluator(substring);
+                    int variableVal = 0;
+                    try
+                    {
+                        variableVal = variableEvaluator(substring);
+                    }
+                    catch /// if the delegate cannot find a value for the variable, throw exception
+                    {
+                        throw new ArgumentException();
+                    }
+                    
                     EvaluateInt(variableVal, valStack, operatorStack);
                     continue;
                 }
@@ -60,6 +73,9 @@ namespace FormulaEvaluator
                     EvaluateRightPar(valStack, operatorStack);
                     continue;
                 }
+
+                ///the code will only get to this point if the token is a bad token, so throw exception
+                throw new ArgumentException();
             }
             if (operatorStack.TryPeek(out string finalOperator))
             {
