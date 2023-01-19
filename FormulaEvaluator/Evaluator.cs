@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace FormulaEvaluator
 {
     /// <summary>
-    /// A class for evaluating infix expressions.
+    /// A class for evaluating infix expressions, meant to be used in a spreadsheet application.
     /// </summary>
     public static class Evaluator
     {
@@ -12,7 +12,7 @@ namespace FormulaEvaluator
         public delegate int Lookup(string variableName);
 
         /// <summary>
-        /// Takes in a string infix expression and evaluates it.
+        /// Takes in a string infix expression and evaluates it according to order of operations.
         /// </summary>
         /// <returns> The value of the given infix expression. </returns>
         public static int Evaluate(string expression, Lookup variableEvaluator)
