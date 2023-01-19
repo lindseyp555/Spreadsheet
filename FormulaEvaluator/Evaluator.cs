@@ -39,10 +39,11 @@ namespace FormulaEvaluator
                     if (operatorStack.TryPeek(out string nextOp))
                     {
                         if (nextOp.Equals("+") || nextOp.Equals("-"))
-                        AddOrSubtract(valStack, operatorStack);
+                        {
+                            AddOrSubtract(valStack, operatorStack);
+                        }
                     }
-                    else
-                        operatorStack.Push(substring);
+                    operatorStack.Push(substring);
                 }
 
                 if (substring.Equals("*") || substring.Equals("/") || substring.Equals("("))
@@ -116,8 +117,8 @@ namespace FormulaEvaluator
         /// <param name="operatorStack">The operator stack used for the whole computation.</param>
         private static void AddOrSubtract(Stack<int> valStack, Stack<string> operatorStack)
         {
-            int firstVal = valStack.Pop();
             int secondVal = valStack.Pop();
+            int firstVal = valStack.Pop();
             if (operatorStack.Peek().Equals("+"))
             {
                 operatorStack.Pop();

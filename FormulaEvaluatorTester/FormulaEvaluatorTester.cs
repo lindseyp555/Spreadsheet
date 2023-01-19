@@ -29,3 +29,27 @@ else Console.WriteLine("Test 9 passed");
 
 if (!(Evaluator.Evaluate("5-5", null) == 0)) Console.WriteLine("Test 10 failed");
 else Console.WriteLine("Test 10 passed");
+
+try
+{
+    Evaluator.Evaluate("-6-", null);
+}
+catch (InvalidOperationException)
+{
+    Console.WriteLine("Test 11 passed");
+}
+
+if (!(Evaluator.Evaluate("6-7", null) == -1)) Console.WriteLine("Test 12 failed");
+else Console.WriteLine("Test 12 passed");
+
+if (!(Evaluator.Evaluate("15/5", null) == 3)) Console.WriteLine("Test 13 failed");
+else Console.WriteLine("Test 13 passed");
+
+if (!(Evaluator.Evaluate("5-5*10", null) == -45)) Console.WriteLine("Test 14 failed");
+else Console.WriteLine("Test 14 passed");
+
+if (!(Evaluator.Evaluate("(5-5)*10", null) == 0)) Console.WriteLine("Test 15 failed");
+else Console.WriteLine("Test 15 passed");
+
+if (!(Evaluator.Evaluate("(6-5)*10", null) == 10)) Console.WriteLine("Test 16 failed");
+else Console.WriteLine("Test 16 passed");
