@@ -26,12 +26,14 @@ namespace FormulaEvaluator
                 if (Int32.TryParse(substring, out int integer)) /// I referred to learn.microsoft.com to learn how to compare types and parse and tryparse methods
                 {
                     EvaluateInt(integer, valStack, operatorStack);
+                    continue;
                 }
 
                 if (char.IsLetter(substring.FirstOrDefault())) /// found on StackOverflow.com
                 {
                     int variableVal = variableEvaluator(substring);
                     EvaluateInt(variableVal, valStack, operatorStack);
+                    continue;
                 }
 
                 if (substring.Equals("+") || substring.Equals("-"))
@@ -44,16 +46,19 @@ namespace FormulaEvaluator
                         }
                     }
                     operatorStack.Push(substring);
+                    continue;
                 }
 
                 if (substring.Equals("*") || substring.Equals("/") || substring.Equals("("))
                 {
                     operatorStack.Push(substring);
+                    continue;
                 }
 
                 if (substring.Equals(")"))
                 {
                     EvaluateRightPar(valStack, operatorStack);
+                    continue;
                 }
             }
             if (operatorStack.TryPeek(out string finalOperator))
@@ -117,18 +122,26 @@ namespace FormulaEvaluator
         /// <param name="operatorStack">The operator stack used for the whole computation.</param>
         private static void AddOrSubtract(Stack<int> valStack, Stack<string> operatorStack)
         {
-            int secondVal = valStack.Pop();
-            int firstVal = valStack.Pop();
-            if (operatorStack.Peek().Equals("+"))
+            try
             {
-                operatorStack.Pop();
-                valStack.Push(firstVal + secondVal);
+                int secondVal = valStack.Pop();
+                int firstVal = valStack.Pop();
+                if (operatorStack.Peek().Equals("+"))
+                {
+                    operatorStack.Pop();
+                    valStack.Push(firstVal + secondVal);
+                }
+                else
+                {
+                    operatorStack.Pop();
+                    valStack.Push(firstVal - secondVal);
+                }
             }
-            else
+            catch
             {
-                operatorStack.Pop();
-                valStack.Push(firstVal - secondVal);
+                throw new ArgumentException();
             }
+            
         }
 
         /// <summary>
@@ -138,16 +151,24 @@ namespace FormulaEvaluator
         /// <param name="operatorStack">The operator stack used for the whole computation.</param>
         private static void MultOrDivide(int currentNum, Stack<int> valStack, Stack<string> operatorStack)
         {
-            string nextOperator = operatorStack.Pop();
-            int prevVal = valStack.Pop();
-            if (nextOperator.Equals("/"))
+            try
             {
-                valStack.Push(prevVal / currentNum);
+                string nextOperator = operatorStack.Pop();
+                int prevVal = valStack.Pop();
+                if (nextOperator.Equals("/"))
+                {
+                    valStack.Push(prevVal / currentNum);
+                }
+                else
+                {
+                    valStack.Push(prevVal * currentNum);
+                }
             }
-            else
+            catch
             {
-                valStack.Push(prevVal * currentNum);
+                throw new ArgumentException();
             }
+            
         }
 
     }

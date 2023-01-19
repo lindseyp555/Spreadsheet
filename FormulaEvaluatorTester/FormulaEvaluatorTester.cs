@@ -34,7 +34,7 @@ try
 {
     Evaluator.Evaluate("-6-", null);
 }
-catch (InvalidOperationException)
+catch (ArgumentException)
 {
     Console.WriteLine("Test 11 passed");
 }
@@ -53,3 +53,21 @@ else Console.WriteLine("Test 15 passed");
 
 if (!(Evaluator.Evaluate("(6-5)*10", null) == 10)) Console.WriteLine("Test 16 failed");
 else Console.WriteLine("Test 16 passed");
+
+try
+{
+    Evaluator.Evaluate("+6", null);
+}
+catch (ArgumentException)
+{
+    Console.WriteLine("Test 17 passed");
+}
+
+try
+{
+    Evaluator.Evaluate("*6", null);
+}
+catch (ArgumentException)
+{
+    Console.WriteLine("Test 18 passed");
+}
