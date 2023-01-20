@@ -20,6 +20,7 @@ namespace FormulaEvaluator
             Stack<int> valStack = new Stack<int>();
             Stack<string> operatorStack = new Stack<string>();
             string[] substrings = Regex.Split(expression, "(\\()|(\\))|(-)|(\\+)|(\\*)|(/)");
+            string pattern = @"[a-zA-Z]+\d+";
             foreach (string substring in substrings) /// I referred to w3schools.com to learn how to make this loop
             {
                 substring.Trim(); /// peer told me about this method
@@ -33,7 +34,7 @@ namespace FormulaEvaluator
                     continue;
                 }
 
-                if (char.IsLetter(substring.FirstOrDefault())) /// found on StackOverflow.com
+                if (Regex.IsMatch(substring, pattern)) /// found on StackOverflow.com
                 {
                     int variableVal = 0;
                     try
