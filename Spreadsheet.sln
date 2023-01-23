@@ -3,14 +3,18 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.4.33213.308
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FormulaEvaluator", "FormulaEvaluator\FormulaEvaluator.csproj", "{C436A120-1830-4CB0-8109-EF009C908B42}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FormulaEvaluator", "FormulaEvaluator\FormulaEvaluator.csproj", "{C436A120-1830-4CB0-8109-EF009C908B42}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FormulaEvaluatorTester", "FormulaEvaluatorTester\FormulaEvaluatorTester.csproj", "{50B802CE-6827-440D-9258-E51977210CA4}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FormulaEvaluatorTester", "FormulaEvaluatorTester\FormulaEvaluatorTester.csproj", "{50B802CE-6827-440D-9258-E51977210CA4}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{B20D7445-CF6B-4F78-8236-EE4A24ABEE2B}"
 	ProjectSection(SolutionItems) = preProject
 		README.md = README.md
 	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DependencyGraph", "DependencyGraph\DependencyGraph.csproj", "{CD18385D-A76E-4849-BAD9-8E0AA7E59CA9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DependencyGraphTests", "DependencyGraphTests\DependencyGraphTests.csproj", "{6C372DBB-15AD-440B-99D5-12CF1669FF46}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -26,6 +30,14 @@ Global
 		{50B802CE-6827-440D-9258-E51977210CA4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{50B802CE-6827-440D-9258-E51977210CA4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{50B802CE-6827-440D-9258-E51977210CA4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CD18385D-A76E-4849-BAD9-8E0AA7E59CA9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CD18385D-A76E-4849-BAD9-8E0AA7E59CA9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CD18385D-A76E-4849-BAD9-8E0AA7E59CA9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CD18385D-A76E-4849-BAD9-8E0AA7E59CA9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6C372DBB-15AD-440B-99D5-12CF1669FF46}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6C372DBB-15AD-440B-99D5-12CF1669FF46}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6C372DBB-15AD-440B-99D5-12CF1669FF46}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6C372DBB-15AD-440B-99D5-12CF1669FF46}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
