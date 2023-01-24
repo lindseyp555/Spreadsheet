@@ -41,6 +41,7 @@ namespace SpreadsheetUtilities
     {
         private Dictionary<string, ArrayList> dependeeList;
         private Dictionary<string, ArrayList> dependentList;
+
         /// <summary>
         /// Creates an empty DependencyGraph.
         /// </summary>
@@ -53,10 +54,8 @@ namespace SpreadsheetUtilities
         /// <summary>
         /// The number of ordered pairs in the DependencyGraph.
         /// </summary>
-        public int Size()
-        {
-            get { return 0; }
-        }
+        public int Size => dependentList.Count;
+
         /// <summary>
         /// The size of dependees(s).
         /// This property is an example of an indexer.  If dg is a DependencyGraph, you would
@@ -68,34 +67,83 @@ namespace SpreadsheetUtilities
         {
             get { return 0; }
         }
+
         /// <summary>
         /// Reports whether dependents(s) is non-empty.
         /// </summary>
         public bool HasDependents(string s)
         {
-            return false;
+            if (dependentList.ContainsKey(s))
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
         }
+
         /// <summary>
         /// Reports whether dependees(s) is non-empty.
         /// </summary>
         public bool HasDependees(string s)
         {
-            return false;
+            if (dependeeList.ContainsKey(s))
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
         }
+
         /// <summary>
-        /// Enumerates dependents(s).
+        /// Enumerates dependent(s).
         /// </summary>
-        public IEnumerable<string> GetDependents(string s)
+        public IEnumerable<string>? GetDependents(string s)
         {
-            return null;
+            if (dependentList.ContainsKey(s))
+            {
+                try
+                {
+                    return dependentList.GetValueOrDefault(s) as IEnumerable<string>;
+                }
+                catch
+                {
+                    return null;
+                }
+                
+            }
+            else
+            {
+                return null;
+            }
         }
+
         /// <summary>
-        /// Enumerates dependees(s).
+        /// Enumerates dependee(s).
         /// </summary>
-        public IEnumerable<string> GetDependees(string s)
+        public IEnumerable<string>? GetDependees(string s)
         {
-            return null;
+            if (dependeeList.ContainsKey(s))
+            {
+                try
+                {
+                    return dependeeList.GetValueOrDefault(s) as IEnumerable<string>;
+                }
+                catch
+                {
+                    return null;
+                }
+
+            }
+            else
+            {
+                return null;
+            }
         }
+
         /// <summary>
         /// <para>Adds the ordered pair (s,t), if it doesn't exist</para>
         /// 
@@ -116,9 +164,28 @@ namespace SpreadsheetUtilities
             }
             else
             {
-                dependentList.GetValueOrDefault(s).Add(t);
+                ArrayList dependents = dependentList.GetValueOrDefault(s);
+                if (!dependents.Contains(t))
+                {
+                    dependents.Add(t);
+                }
+            }
+            if (!dependeeList.ContainsKey(t))
+            {
+                ArrayList tDependees = new ArrayList();
+                tDependees.Add(t);
+                dependentList.Add(s, tDependees);
+            }
+            else
+            {
+                ArrayList dependees = dependeeList.GetValueOrDefault(s);
+                if (!dependees.Contains(t))
+                {
+                    dependees.Add(t);
+                }
             }
         }
+
         /// <summary>
         /// Removes the ordered pair (s,t), if it exists
         /// </summary>
@@ -126,7 +193,24 @@ namespace SpreadsheetUtilities
         /// <param name="t"></param>
         public void RemoveDependency(string s, string t)
         {
+            if (dependentList.ContainsKey(s))
+            {
+                dependentList.GetValueOrDefault(s).Remove(t);
+                if (dependentList.GetValueOrDefault(s).Count == 0)
+                {
+                    dependentList.Remove(s);
+                }
+            }
+            if (dependeeList.ContainsKey(t))
+            {
+                dependeeList.GetValueOrDefault(t).Remove(s);
+                if (dependeeList.GetValueOrDefault(t).Count == 0)
+                {
+                    dependentList.Remove(t);
+                }
+            }
         }
+
         /// <summary>
         /// Removes all existing ordered pairs of the form (s,r).  Then, for each
         /// t in newDependents, adds the ordered pair (s,t).
@@ -134,6 +218,7 @@ namespace SpreadsheetUtilities
         public void ReplaceDependents(string s, IEnumerable<string> newDependents)
         {
         }
+
         /// <summary>
         /// Removes all existing ordered pairs of the form (r,s).  Then, for each 
         /// t in newDependees, adds the ordered pair (t,s).

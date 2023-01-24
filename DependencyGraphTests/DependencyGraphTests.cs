@@ -20,6 +20,17 @@ namespace DevelopmentTests
             DependencyGraph t = new DependencyGraph();
             Assert.AreEqual(0, t.Size);
         }
+
+        /// <summary>
+        /// Graph should contain one pair
+        /// </summary>
+        public void SimpleAddTest()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "b");
+            Assert.AreEqual(1, t.Size);
+        }
+
         /// <summary>
         ///Empty graph should contain nothing
         ///</summary>
