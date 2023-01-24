@@ -4,10 +4,11 @@
 //               (Clarified meaning of dependent and dependee.)
 //               (Clarified names in solution/project structure.)
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-namespace DependencyGraph
+namespace SpreadsheetUtilities
 {
     /// <summary>
     /// (s1,t1) is an ordered pair of strings
@@ -38,23 +39,27 @@ namespace DependencyGraph
     /// </summary>
     public class DependencyGraph
     {
+        private Dictionary<string, ArrayList> dependeeList;
+        private Dictionary<string, ArrayList> dependentList;
         /// <summary>
         /// Creates an empty DependencyGraph.
         /// </summary>
         public DependencyGraph()
         {
+            dependentList = new Dictionary<string, ArrayList>();
+            dependeeList= new Dictionary<string, ArrayList>();
         }
+
         /// <summary>
         /// The number of ordered pairs in the DependencyGraph.
         /// </summary>
-        public int Size
+        public int Size()
         {
             get { return 0; }
         }
         /// <summary>
         /// The size of dependees(s).
-        /// This property is an example of an indexer.  If dg is a DependencyGraph, you
-        would
+        /// This property is an example of an indexer.  If dg is a DependencyGraph, you would
       /// invoke it like this:
       /// dg["a"]
       /// It should return the size of dependees("a")
@@ -103,6 +108,16 @@ namespace DependencyGraph
         /// <param name="t"> t cannot be evaluated until s is</param>        /// 
         public void AddDependency(string s, string t)
         {
+            if (!dependentList.ContainsKey(s))
+            {
+                ArrayList sDependents = new ArrayList();
+                sDependents.Add(t);
+                dependentList.Add(s, sDependents);
+            }
+            else
+            {
+                dependentList.GetValueOrDefault(s).Add(t);
+            }
         }
         /// <summary>
         /// Removes the ordered pair (s,t), if it exists

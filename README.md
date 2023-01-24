@@ -13,3 +13,4 @@ So far, the spreadsheet solution can evaluate infix expressions.
 
 #Time expenditures
 Assignment 1: predicted time: 12 hours Actual time: approx. 3 hours learning visual studio and C#, approx. 5 hours writing code and testing
+Assignment 2: predicted time: 10 hours
