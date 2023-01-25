@@ -24,6 +24,7 @@ namespace DevelopmentTests
         /// <summary>
         /// Graph should contain one pair
         /// </summary>
+        [TestMethod()]
         public void SimpleAddTest()
         {
             DependencyGraph t = new DependencyGraph();
@@ -61,6 +62,7 @@ namespace DevelopmentTests
             Assert.IsFalse(t.GetDependees("y").GetEnumerator().MoveNext());
             Assert.IsFalse(t.GetDependents("x").GetEnumerator().MoveNext());
         }
+
         /// <summary>
         ///Replace on an empty DG shouldn't fail
         ///</summary>

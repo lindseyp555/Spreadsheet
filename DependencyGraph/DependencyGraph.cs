@@ -39,25 +39,30 @@ namespace SpreadsheetUtilities
     /// </summary>
     public class DependencyGraph
     {
-        private Dictionary<string, ArrayList> dependeeList;
-        private Dictionary<string, ArrayList> dependentList;
+        private Dictionary<string, List<string>> dependeeList;
+        private Dictionary<string, List<string>> dependentList;
+        private int size;
 
         /// <summary>
         /// Creates an empty DependencyGraph.
         /// </summary>
         public DependencyGraph()
         {
-            dependentList = new Dictionary<string, ArrayList>();
-            dependeeList= new Dictionary<string, ArrayList>();
+            dependentList = new Dictionary<string, List<string>>();
+            dependeeList = new Dictionary<string, List<string>>();
+            size = 0;
         }
 
         /// <summary>
         /// The number of ordered pairs in the DependencyGraph.
         /// </summary>
-        public int Size => dependentList.Count;
+        public int Size
+        {
+            get { return size;}
+        }
 
         /// <summary>
-        /// The size of dependees(s).
+        /// The size of dependee(s).
         /// This property is an example of an indexer.  If dg is a DependencyGraph, you would
       /// invoke it like this:
       /// dg["a"]
@@ -65,7 +70,7 @@ namespace SpreadsheetUtilities
       /// </summary>
       public int this[string s]
         {
-            get { return 0; }
+            get { return dependeeList[s].Count; }
         }
 
         /// <summary>
@@ -101,46 +106,30 @@ namespace SpreadsheetUtilities
         /// <summary>
         /// Enumerates dependent(s).
         /// </summary>
-        public IEnumerable<string>? GetDependents(string s)
+        public IEnumerable<string> GetDependents(string s)
         {
             if (dependentList.ContainsKey(s))
             {
-                try
-                {
-                    return dependentList.GetValueOrDefault(s) as IEnumerable<string>;
-                }
-                catch
-                {
-                    return null;
-                }
-                
+                    return dependentList[s];              
             }
             else
             {
-                return null;
+                return new List<string>();
             }
         }
 
         /// <summary>
         /// Enumerates dependee(s).
         /// </summary>
-        public IEnumerable<string>? GetDependees(string s)
+        public IEnumerable<string> GetDependees(string s)
         {
             if (dependeeList.ContainsKey(s))
             {
-                try
-                {
-                    return dependeeList.GetValueOrDefault(s) as IEnumerable<string>;
-                }
-                catch
-                {
-                    return null;
-                }
-
+                return dependeeList[s];
             }
             else
             {
-                return null;
+                return new List<string>();
             }
         }
 
@@ -156,32 +145,38 @@ namespace SpreadsheetUtilities
         /// <param name="t"> t cannot be evaluated until s is</param>        /// 
         public void AddDependency(string s, string t)
         {
+            ///if the dependee is not in the dictionary, we need to add it and put the dependent in its list
             if (!dependentList.ContainsKey(s))
             {
-                ArrayList sDependents = new ArrayList();
+                List<string> sDependents = new List<string>();
                 sDependents.Add(t);
                 dependentList.Add(s, sDependents);
+                size++;
             }
+            ///if the dependee is in the dictionary, we need to check if the dependent is in its list and add it if not.
             else
             {
-                ArrayList dependents = dependentList.GetValueOrDefault(s);
+                List<string> dependents = dependentList[s];
+                ///note if a dependent is already in its dependee's list, nothing will happen
                 if (!dependents.Contains(t))
                 {
                     dependents.Add(t);
+                    size++;
                 }
             }
+            ///Repeating the steps for the mirrored structure
             if (!dependeeList.ContainsKey(t))
             {
-                ArrayList tDependees = new ArrayList();
-                tDependees.Add(t);
-                dependentList.Add(s, tDependees);
+                List<string> tDependees = new List<string>();
+                tDependees.Add(s);
+                dependeeList.Add(t, tDependees);
             }
             else
             {
-                ArrayList dependees = dependeeList.GetValueOrDefault(s);
-                if (!dependees.Contains(t))
+                List<string> dependees = dependeeList[t];
+                if (!dependees.Contains(s))
                 {
-                    dependees.Add(t);
+                    dependees.Add(s);
                 }
             }
         }
@@ -193,20 +188,38 @@ namespace SpreadsheetUtilities
         /// <param name="t"></param>
         public void RemoveDependency(string s, string t)
         {
-            if (dependentList.ContainsKey(s))
+            if (!dependentList.ContainsKey(s))
             {
-                dependentList.GetValueOrDefault(s).Remove(t);
-                if (dependentList.GetValueOrDefault(s).Count == 0)
+                return;
+            }
+            else
+            {
+                List<string> dependents = dependentList[s];
+                if (dependents.Contains(t))
                 {
-                    dependentList.Remove(s);
+                    dependents.Remove(t);
+                    size--;
+                    if (dependents.Count == 0)
+                    {
+                        dependentList.Remove(s);
+                    }
                 }
             }
-            if (dependeeList.ContainsKey(t))
+            ///Repeating the steps for the mirrored structure
+            if (!dependeeList.ContainsKey(t))
             {
-                dependeeList.GetValueOrDefault(t).Remove(s);
-                if (dependeeList.GetValueOrDefault(t).Count == 0)
+                return;
+            }
+            else
+            {
+                List<string> dependees = dependeeList[t];
+                if (dependees.Contains(s))
                 {
-                    dependentList.Remove(t);
+                    dependees.Remove(s);
+                    if (dependees.Count == 0)
+                    {
+                        dependeeList.Remove(t);
+                    }
                 }
             }
         }
