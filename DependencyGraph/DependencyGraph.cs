@@ -39,8 +39,8 @@ namespace SpreadsheetUtilities
     /// </summary>
     public class DependencyGraph
     {
-        private Dictionary<string, List<string>> dependeeList;
-        private Dictionary<string, List<string>> dependentList;
+        private Dictionary<string, HashSet<string>> dependeeList;
+        private Dictionary<string, HashSet<string>> dependentList;
         private int size;
 
         /// <summary>
@@ -48,8 +48,8 @@ namespace SpreadsheetUtilities
         /// </summary>
         public DependencyGraph()
         {
-            dependentList = new Dictionary<string, List<string>>();
-            dependeeList = new Dictionary<string, List<string>>();
+            dependentList = new Dictionary<string, HashSet<string>>();
+            dependeeList = new Dictionary<string, HashSet<string>>();
             size = 0;
         }
 
@@ -148,36 +148,29 @@ namespace SpreadsheetUtilities
             ///if the dependee is not in the dictionary, we need to add it and put the dependent in its list
             if (!dependentList.ContainsKey(s))
             {
-                List<string> sDependents = new List<string>();
+                HashSet<string> sDependents = new HashSet<string>();
                 sDependents.Add(t);
                 dependentList.Add(s, sDependents);
                 size++;
             }
-            ///if the dependee is in the dictionary, we need to check if the dependent is in its list and add it if not.
+            ///if the dependee is in the dictionary, we need to add the dependent. Note hashset will not allow adding duplicates.
             else
             {
-                List<string> dependents = dependentList[s];
-                ///note if a dependent is already in its dependee's list, nothing will happen
-                if (!dependents.Contains(t))
+                if (dependentList[s].Add(t))
                 {
-                    dependents.Add(t);
                     size++;
                 }
             }
             ///Repeating the steps for the mirrored structure
             if (!dependeeList.ContainsKey(t))
             {
-                List<string> tDependees = new List<string>();
+                HashSet<string> tDependees = new HashSet<string>();
                 tDependees.Add(s);
                 dependeeList.Add(t, tDependees);
             }
             else
             {
-                List<string> dependees = dependeeList[t];
-                if (!dependees.Contains(s))
-                {
-                    dependees.Add(s);
-                }
+                dependeeList[t].Add(s);
             }
         }
 
@@ -194,15 +187,10 @@ namespace SpreadsheetUtilities
             }
             else
             {
-                List<string> dependents = dependentList[s];
-                if (dependents.Contains(t))
+                if (dependentList[s].Contains(t))
                 {
-                    dependents.Remove(t);
+                    dependentList[s].Remove(t);
                     size--;
-                    if (dependents.Count == 0)
-                    {
-                        dependentList.Remove(s);
-                    }
                 }
             }
             ///Repeating the steps for the mirrored structure
@@ -212,14 +200,9 @@ namespace SpreadsheetUtilities
             }
             else
             {
-                List<string> dependees = dependeeList[t];
-                if (dependees.Contains(s))
+                if (dependeeList[t].Contains(s))
                 {
-                    dependees.Remove(s);
-                    if (dependees.Count == 0)
-                    {
-                        dependeeList.Remove(t);
-                    }
+                    dependeeList[t].Remove(s);
                 }
             }
         }
@@ -230,6 +213,17 @@ namespace SpreadsheetUtilities
         /// </summary>
         public void ReplaceDependents(string s, IEnumerable<string> newDependents)
         {
+            if (dependentList.ContainsKey(s))
+            {
+                foreach (string str in dependentList[s])
+                {
+                    this.RemoveDependency(s, str);
+                }
+            }
+            foreach(string str in newDependents)
+            {
+                this.AddDependency(s, str);
+            }
         }
 
         /// <summary>
@@ -238,6 +232,17 @@ namespace SpreadsheetUtilities
         /// </summary>
         public void ReplaceDependees(string s, IEnumerable<string> newDependees)
         {
+            if (dependeeList.ContainsKey(s))
+            {
+                foreach (string str in dependeeList[s])
+                {
+                    this.RemoveDependency(str, s);
+                }
+            }
+            foreach (string str in newDependees)
+            {
+                this.AddDependency(str, s);
+            }
         }
     }
 }

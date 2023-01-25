@@ -31,6 +31,16 @@ namespace DevelopmentTests
             t.AddDependency("a", "b");
             Assert.AreEqual(1, t.Size);
         }
+        [TestMethod()]
+        public void AnotherAddTst()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "b");
+            t.AddDependency("a", "c");
+            Assert.AreEqual(2, t.Size);
+            t.AddDependency("a", "b");
+            Assert.AreEqual(2, t.Size);
+        }
 
         /// <summary>
         ///Empty graph should contain nothing
