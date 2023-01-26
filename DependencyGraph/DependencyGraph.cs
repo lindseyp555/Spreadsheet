@@ -58,7 +58,7 @@ namespace SpreadsheetUtilities
         /// </summary>
         public int Size
         {
-            get { return size;}
+            get { return size; }
         }
 
         /// <summary>
@@ -80,7 +80,7 @@ namespace SpreadsheetUtilities
         {
             if (dependentList.ContainsKey(s))
             {
-                return (dependentList.Count > 0);
+                return (dependentList[s].Count > 0);
             }
             else
             {
@@ -142,7 +142,7 @@ namespace SpreadsheetUtilities
         ///
         /// </summary>
         /// <param name="s"> s must be evaluated first. T depends on S</param>
-        /// <param name="t"> t cannot be evaluated until s is</param>        /// 
+        /// <param name="t"> t cannot be evaluated until s is</param> 
         public void AddDependency(string s, string t)
         {
             ///if the dependee is not in the dictionary, we need to add it and put the dependent in its list

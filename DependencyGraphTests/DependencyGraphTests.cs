@@ -43,6 +43,9 @@ namespace DevelopmentTests
             Assert.IsFalse(t.HasDependees("a"));
         }
 
+        /// <summary>
+        /// check that the indexer [] outputs the right value, should be 2
+        /// </summary>
         [TestMethod()]
         public void TestDependeesSize()
         {
@@ -97,6 +100,18 @@ namespace DevelopmentTests
         }
 
         [TestMethod()]
+        public void MoreComplicatedAddAndRemoveTest()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("rich", "money");
+            t.AddDependency("cat", "dog");
+            Assert.AreEqual(2, t.Size);
+            t.RemoveDependency("cat", "dog");
+            Assert.IsFalse(t.HasDependents("cat"));
+            Assert.IsFalse(t.HasDependees("dog"));
+        }
+
+        [TestMethod()]
         public void RemoveWhenAlreadyEmptyTest()
         {
             DependencyGraph t = new();
@@ -138,6 +153,15 @@ namespace DevelopmentTests
             t.ReplaceDependents("x", new HashSet<string>());
             t.ReplaceDependees("y", new HashSet<string>());
         }
+
+        [TestMethod()]
+        public void EmptyReplaceTest()
+        {
+            DependencyGraph t = new();
+            t.ReplaceDependees("a", new HashSet<string>());
+            t.ReplaceDependents("c", new HashSet<string>());
+        }
+
         ///<summary>
         ///It should be possibe to have more than one DG at a time.
         ///</summary>
