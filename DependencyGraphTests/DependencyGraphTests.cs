@@ -11,6 +11,47 @@ namespace DevelopmentTests
     [TestClass()]
     public class DependencyGraphTest
     {
+        [TestMethod()]
+        public void TestHasDependentsTrue()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "b");
+            t.AddDependency("a", "cat");
+            Assert.IsTrue(t.HasDependents("a"));
+        }
+
+        [TestMethod()]
+        public void TestHasDependentsFalse()
+        {
+            DependencyGraph t = new DependencyGraph();
+            Assert.IsFalse(t.HasDependents("a"));
+        }
+
+        [TestMethod()]
+        public void TestHasDependees()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "b");
+            t.AddDependency("a", "cat");
+            Assert.IsTrue(t.HasDependees("cat"));
+        }
+
+        [TestMethod()]
+        public void TestHasDependeesFalse()
+        {
+            DependencyGraph t = new DependencyGraph();
+            Assert.IsFalse(t.HasDependees("a"));
+        }
+
+        [TestMethod()]
+        public void TestDependeesSize()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "b");
+            t.AddDependency("dog", "b");
+            Assert.AreEqual(2, t["b"]);
+        }
+
         /// <summary>
         ///Empty graph should contain nothing
         ///</summary>
@@ -32,7 +73,7 @@ namespace DevelopmentTests
             Assert.AreEqual(1, t.Size);
         }
         [TestMethod()]
-        public void AnotherAddTst()
+        public void AnotherAddTest()
         {
             DependencyGraph t = new DependencyGraph();
             t.AddDependency("a", "b");
@@ -54,6 +95,17 @@ namespace DevelopmentTests
             t.RemoveDependency("x", "y");
             Assert.AreEqual(0, t.Size);
         }
+
+        [TestMethod()]
+        public void RemoveWhenAlreadyEmptyTest()
+        {
+            DependencyGraph t = new();
+            t.RemoveDependency("s", "v");
+            t.AddDependency("s", "u");
+            t.RemoveDependency("s", "R");
+            Assert.IsTrue(t.HasDependents("s"));
+        }
+
         /// <summary>
         ///Empty graph should contain nothing
         ///</summary>

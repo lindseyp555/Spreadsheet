@@ -80,7 +80,7 @@ namespace SpreadsheetUtilities
         {
             if (dependentList.ContainsKey(s))
             {
-                return true;
+                return (dependentList.Count > 0);
             }
             else
             {
@@ -95,7 +95,7 @@ namespace SpreadsheetUtilities
         {
             if (dependeeList.ContainsKey(s))
             {
-                return true;
+                return (dependeeList[s].Count > 0);
             }
             else
             {
