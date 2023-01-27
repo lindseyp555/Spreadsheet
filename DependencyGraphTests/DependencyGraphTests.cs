@@ -11,6 +11,9 @@ namespace DevelopmentTests
     [TestClass()]
     public class DependencyGraphTest
     {
+        /// <summary>
+        /// add dependents and check that HasDependents finds them
+        /// </summary>
         [TestMethod()]
         public void TestHasDependentsTrue()
         {
@@ -20,6 +23,9 @@ namespace DevelopmentTests
             Assert.IsTrue(t.HasDependents("a"));
         }
 
+        /// <summary>
+        /// check that HasDependents returns false when there are no dependents
+        /// </summary>
         [TestMethod()]
         public void TestHasDependentsFalse()
         {
@@ -27,6 +33,9 @@ namespace DevelopmentTests
             Assert.IsFalse(t.HasDependents("a"));
         }
 
+        /// <summary>
+        /// check that HasDependees finds the dependees and returns true
+        /// </summary>
         [TestMethod()]
         public void TestHasDependees()
         {
@@ -36,6 +45,9 @@ namespace DevelopmentTests
             Assert.IsTrue(t.HasDependees("cat"));
         }
 
+        /// <summary>
+        /// check that HasDependees returns false when there are no dependees
+        /// </summary>
         [TestMethod()]
         public void TestHasDependeesFalse()
         {
@@ -75,6 +87,10 @@ namespace DevelopmentTests
             t.AddDependency("a", "b");
             Assert.AreEqual(1, t.Size);
         }
+
+        /// <summary>
+        /// check that the size is correct after the calls to add
+        /// </summary>
         [TestMethod()]
         public void AnotherAddTest()
         {
@@ -84,6 +100,8 @@ namespace DevelopmentTests
             Assert.AreEqual(2, t.Size);
             t.AddDependency("a", "b");
             Assert.AreEqual(2, t.Size);
+            t.AddDependency("b", "b");
+            Assert.AreEqual(3, t.Size);
         }
 
         /// <summary>
@@ -99,6 +117,9 @@ namespace DevelopmentTests
             Assert.AreEqual(0, t.Size);
         }
 
+        /// <summary>
+        /// another add and remove test, this time verifying with HasDependents and HasDependees
+        /// </summary>
         [TestMethod()]
         public void MoreComplicatedAddAndRemoveTest()
         {
@@ -111,6 +132,9 @@ namespace DevelopmentTests
             Assert.IsFalse(t.HasDependees("dog"));
         }
 
+        /// <summary>
+        /// remove should not throw an exception or remove the wrong item
+        /// </summary>
         [TestMethod()]
         public void RemoveWhenAlreadyEmptyTest()
         {
@@ -154,6 +178,9 @@ namespace DevelopmentTests
             t.ReplaceDependees("y", new HashSet<string>());
         }
 
+        /// <summary>
+        /// replace should not throw an exception
+        /// </summary>
         [TestMethod()]
         public void EmptyReplaceTest()
         {

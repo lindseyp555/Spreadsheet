@@ -48,7 +48,8 @@ namespace SpreadsheetUtilities
         /// </summary>
         public DependencyGraph()
         {
-            dependentList = new Dictionary<string, HashSet<string>>();
+            ///originally was using a hashmap until I learned about dictionaries from stackoverflow.com
+            dependentList = new Dictionary<string, HashSet<string>>(); ///hashset suggested by TA, who also explained the structure to me
             dependeeList = new Dictionary<string, HashSet<string>>();
             size = 0;
         }
@@ -114,7 +115,7 @@ namespace SpreadsheetUtilities
             }
             else
             {
-                return new List<string>();
+                return new HashSet<string>();
             }
         }
 
@@ -129,7 +130,7 @@ namespace SpreadsheetUtilities
             }
             else
             {
-                return new List<string>();
+                return new HashSet<string>();
             }
         }
 
@@ -181,10 +182,12 @@ namespace SpreadsheetUtilities
         /// <param name="t"></param>
         public void RemoveDependency(string s, string t)
         {
+            ///if the key is not in the structure, we don't need to do anything.
             if (!dependentList.ContainsKey(s))
             {
                 return;
             }
+            ///call remove and decrease the size
             else
             {
                 if (dependentList[s].Contains(t))
@@ -213,6 +216,7 @@ namespace SpreadsheetUtilities
         /// </summary>
         public void ReplaceDependents(string s, IEnumerable<string> newDependents)
         {
+            ///remove all of the old ordered pairs
             if (dependentList.ContainsKey(s))
             {
                 foreach (string str in dependentList[s])
@@ -220,6 +224,7 @@ namespace SpreadsheetUtilities
                     this.RemoveDependency(s, str);
                 }
             }
+            ///add all of the new ordered pairs
             foreach(string str in newDependents)
             {
                 this.AddDependency(s, str);
@@ -232,6 +237,7 @@ namespace SpreadsheetUtilities
         /// </summary>
         public void ReplaceDependees(string s, IEnumerable<string> newDependees)
         {
+            ///remove all of the old ordered pairs
             if (dependeeList.ContainsKey(s))
             {
                 foreach (string str in dependeeList[s])
@@ -239,6 +245,7 @@ namespace SpreadsheetUtilities
                     this.RemoveDependency(str, s);
                 }
             }
+            ///add all of the new ordered pairs
             foreach (string str in newDependees)
             {
                 this.AddDependency(str, s);
