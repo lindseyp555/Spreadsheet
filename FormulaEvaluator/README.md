@@ -3,7 +3,7 @@ Partner: None
 Course: CS 3500, University of Utah, School of Computing
 Github ID: lindseyp555
 Repo: https://github.com/uofu-cs3500-spring23/spreadsheet-lindseyp555
-Date: 19-1-2023
+Date: 30-1-2023
 Project: Formula Evaluator
 Copyright: CS 3500 and Lindsey Peterson. This work may not be copied for use in Academic Coursework.
 

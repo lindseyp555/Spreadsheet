@@ -87,7 +87,15 @@ namespace FormulaEvaluator
             {
                 AddOrSubtract(valStack, operatorStack);
             }
-            return valStack.Pop();
+            if (!(valStack.TryPop(out int result)))
+            {
+                throw new ArgumentException();
+            }
+            if (valStack.Count > 0)
+            {
+                throw new ArgumentException();
+            }
+            return result;
         }
 
         /// <summary>
@@ -106,7 +114,7 @@ namespace FormulaEvaluator
                 return;
             }
             ///if there is multiplication or division on the operator stack, perform the operation. If not, push the new operation.
-            if (operatorStack.Peek() == "/" || operatorStack.Peek() == "*")
+            if (currentOp == "/" || currentOp == "*")
             {
                 MultOrDivide(currentNum, valStack, operatorStack);
             }
@@ -124,27 +132,35 @@ namespace FormulaEvaluator
         /// <param name="operatorStack">The operator stack used for the whole computation.</param>
         private static void EvaluateRightPar(Stack<int> valStack, Stack<string> operatorStack)
         {
-            ///right parenthesis should be paired with another one, so if not throw exception
-            if (!operatorStack.TryPeek(out string currentOp))
+            try
+            {
+                ///right parenthesis should be paired with another one, so if not throw exception
+                if (!operatorStack.TryPeek(out string currentOp))
+                {
+                    throw new ArgumentException();
+                }
+                ///perform the addition or subtraction that is inside the parentheses
+                if (currentOp.Equals("+") || currentOp.Equals("-"))
+                {
+                    AddOrSubtract(valStack, operatorStack);
+                }
+                ///get rid of left parenthesis, check if we need to multiply or divide with the value that was inside parentheses
+                operatorStack.Pop();
+                operatorStack.TryPeek(out currentOp);
+                if (currentOp == null)
+                {
+                    return;
+                }
+                if (currentOp.Equals("*") || currentOp.Equals("/"))
+                {
+                    MultOrDivide(valStack.Pop(), valStack, operatorStack);
+                }
+            }
+            catch
             {
                 throw new ArgumentException();
             }
-            ///perform the addition or subtraction that is inside the parentheses
-            if (currentOp.Equals("+") || currentOp.Equals("-"))
-            {
-                AddOrSubtract(valStack, operatorStack);
-            }
-            ///get rid of left parenthesis, check if we need to multiply or divide with the value that was inside parentheses
-            operatorStack.Pop();
-            operatorStack.TryPeek(out currentOp);
-            if (currentOp == null)
-            {
-                return;
-            }
-            if (currentOp.Equals("*") || currentOp.Equals("/"))
-            {
-                MultOrDivide(valStack.Pop(), valStack, operatorStack);
-            }
+            
         }
 
         /// <summary>
