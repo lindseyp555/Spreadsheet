@@ -42,6 +42,8 @@ namespace SpreadsheetUtilities
     public class Formula
     {
         private readonly string formula;
+        private Func<string, string> normalize;
+        private Func<string, bool> isValid;
 
         /// <summary>
         /// Creates a Formula from a string that consists of an infix expression written as
@@ -55,6 +57,8 @@ namespace SpreadsheetUtilities
             this(formula, s => s, s => true)
         {
             this.formula = formula;
+            normalize = s => s;
+            isValid = s => true;
         }
 
         /// <summary>
@@ -82,6 +86,8 @@ namespace SpreadsheetUtilities
         public Formula(String formula, Func<string, string> normalize, Func<string, bool> isValid)
         {
             this.formula = formula;
+            this.normalize = normalize;
+            this.isValid = isValid;
         }
 
         /// <summary>
@@ -123,7 +129,14 @@ namespace SpreadsheetUtilities
         /// </summary>
         public IEnumerable<String> GetVariables()
         {
-            return null;
+            IEnumerable<string> tokens = GetTokens(formula);
+            
+            foreach(var token in tokens)
+            {
+                if (isValid(token)) {
+                    yield return token;
+                }
+            }
         }
 
         /// <summary>
@@ -138,7 +151,7 @@ namespace SpreadsheetUtilities
         /// </summary>
         public override string ToString()
         {
-            return null;
+            return formula;
         }
 
         /// <summary>
@@ -223,6 +236,46 @@ namespace SpreadsheetUtilities
                     yield return s;
                 }
             }
+        }
+
+        /// <summary>
+        /// verifies if the formula is a valid infix expression within algorithm constraints.
+        /// </summary>
+        /// <param name="formula"></param>
+        private void CheckValidFormula(string formula)
+        {
+            IEnumerable<string> tokens = GetTokens(formula);
+            /// one token rule
+            if (tokens.Count() == 0)
+            {
+                throw new FormulaFormatException("Formula has no tokens");
+            }
+            int leftParCount = 0;
+            int rightParCount = 0;
+            string prevToken = null;
+            foreach (string token in tokens)
+            {
+                /// specific token rule
+                if (!(token == "(" || token == ")" || token == "+") || token == "*" || token == "/" || isValid(token)) ///etc
+                {
+                    throw new FormulaFormatException("Formula contains an invalid token.");
+                }
+                /// right parentheses rule
+                if (token == "(")
+                {
+                    leftParCount++;
+                }
+                if (token == ")")
+                {
+                    rightParCount++;
+                    if (rightParCount > leftParCount)
+                    {
+                        throw new FormulaFormatException("formula contains an extra right parenthesis");
+                    }
+                }
+
+                prevToken = token;
+            } 
         }
     }
 }
