@@ -19,6 +19,8 @@ using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Linq.Expressions;
+
 namespace SpreadsheetUtilities
 {
     /// <summary>
@@ -56,6 +58,7 @@ namespace SpreadsheetUtilities
         public Formula(String formula) :
             this(formula, s => s, s => true)
         {
+            CheckValidFormula(formula);
             this.formula = formula;
             normalize = s => s;
             isValid = s => true;
@@ -85,6 +88,7 @@ namespace SpreadsheetUtilities
         /// </summary>
         public Formula(String formula, Func<string, string> normalize, Func<string, bool> isValid)
         {
+            CheckValidFormula(formula);
             this.formula = formula;
             this.normalize = normalize;
             this.isValid = isValid;
@@ -113,7 +117,128 @@ namespace SpreadsheetUtilities
         /// </summary>
         public object Evaluate(Func<string, double> lookup)
         {
-            return null;
+            Stack<double> valStack = new Stack<double>();
+            Stack<string> operatorStack = new Stack<string>();
+            IEnumerable<string> tokens = GetTokens(formula);
+            foreach (string substring in tokens) /// I referred to w3schools.com to learn how to make this loop
+            {
+                substring.Trim(); /// peer told me about this method
+
+                ///this set of if statements determines what type the token is, and does the proper operations for each
+                if (substring.Equals(""))
+                {
+                    continue;
+                }
+
+                if (double.TryParse(substring, out double doub)) /// I referred to learn.microsoft.com to learn how to compare types and parse and tryparse methods
+                {
+                    EvaluateDouble(doub, valStack, operatorStack);
+                    continue;
+                }
+
+                if (isValid(substring)) ///found on learn.microsoft.com
+                {
+                    double variableVal = 0;
+                    try
+                    {
+                        variableVal = double.Parse(substring);
+                    }
+                    catch /// if the delegate cannot find a value for the variable, throw exception
+                    {
+                        ///formula error
+                    }
+
+                    EvaluateDouble(variableVal, valStack, operatorStack);
+                    continue;
+                }
+
+                if (substring.Equals("+") || substring.Equals("-"))
+                {
+                    if (operatorStack.TryPeek(out string nextOp))
+                    {
+                        if (nextOp.Equals("+") || nextOp.Equals("-"))
+                        {
+                            AddOrSubtract(valStack, operatorStack);
+                        }
+                    }
+                    operatorStack.Push(substring);
+                    continue;
+                }
+
+                if (substring.Equals("*") || substring.Equals("/") || substring.Equals("("))
+                {
+                    operatorStack.Push(substring);
+                    continue;
+                }
+
+                if (substring.Equals(")"))
+                {
+                    EvaluateRightPar(valStack, operatorStack);
+                    continue;
+                }
+            }
+            ///Now we have gone through all the tokens, so if there is one more operation left, perform it
+            if (operatorStack.TryPeek(out string finalOperator))
+            {
+                AddOrSubtract(valStack, operatorStack);
+            }
+            return valStack.Pop();
+        }
+
+        /// <summary>
+        /// Part of the larger Evaluate algorithm. Handles the case where the next item in the expression is an integer.
+        /// </summary>
+        /// <param name="currentNum">The integer in the infix expression we are looking at.</param>
+        /// <param name="valStack">The stack holding the values in the infix expression.</param>
+        /// <param name="operatorStack">The stack holding the operators in the infix expression.</param>
+        /// <returns>none</returns>
+        private static void EvaluateDouble(double currentNum, Stack<double> valStack, Stack<string> operatorStack)
+        {
+            ///if there is nothing on the operator stack, push the new value onto the stack
+            if (!operatorStack.TryPeek(out string currentOp))
+            {
+                valStack.Push(currentNum);
+                return;
+            }
+            ///if there is multiplication or division on the operator stack, perform the operation. If not, push the new value.
+            if (currentOp == "/" || currentOp == "*")
+            {
+                MultOrDivide(currentNum, valStack, operatorStack);
+            }
+
+            else
+            {
+                valStack.Push(currentNum);
+            }
+        }
+
+        /// <summary>
+        /// Handles the evaluation case where the current token is a right parenthesis
+        /// </summary>
+        /// <param name="valStack">The value stack used for the whole computation.</param>
+        /// <param name="operatorStack">The operator stack used for the whole computation.</param>
+        private static void EvaluateRightPar(Stack<double> valStack, Stack<string> operatorStack)
+        {
+            if (!operatorStack.TryPeek(out string currentOp))
+            {
+                    throw new ArgumentException();
+            }
+            ///perform the addition or subtraction that is inside the parentheses
+            if (currentOp.Equals("+") || currentOp.Equals("-"))
+            {
+                AddOrSubtract(valStack, operatorStack);
+            }
+            ///get rid of left parenthesis, check if we need to multiply or divide with the value that was inside parentheses
+            operatorStack.Pop();
+            operatorStack.TryPeek(out currentOp);
+            if (currentOp == null)
+            {
+                return;
+            }
+            if (currentOp.Equals("*") || currentOp.Equals("/"))
+            {
+                MultOrDivide(valStack.Pop(), valStack, operatorStack);
+            }
         }
 
         /// <summary>
