@@ -117,6 +117,47 @@ namespace SpreadsheetUtilities
         }
 
         /// <summary>
+        /// Adds or subtracts two numbers at the top of the value stack accordingly.
+        /// </summary>
+        /// <param name="valStack">The value stack used for the whole computation.</param>
+        /// <param name="operatorStack">The operator stack used for the whole computation.</param>
+        private static void AddOrSubtract(Stack<double> valStack, Stack<string> operatorStack)
+        {
+            double secondVal = valStack.Pop();
+            double firstVal = valStack.Pop();
+            if (operatorStack.Peek().Equals("+"))
+            {
+                operatorStack.Pop();
+                valStack.Push(firstVal + secondVal);
+            }
+            else
+            {
+                operatorStack.Pop();
+                valStack.Push(firstVal - secondVal);
+            }
+        }
+
+        /// <summary>
+        /// Multiplies or divides two numbers at the top of the value stack accordingly.
+        /// </summary>
+        /// <param name="currentNum">The number not yet added to the value stack</param>
+        /// <param name="valStack">The stack holding values to compute the infix expression.</param>
+        /// <param name="operatorStack">The stack holding the operators to compute the infix expression.</param>
+        private static void MultOrDivide(double currentNum, Stack<double> valStack, Stack<string> operatorStack)
+        {
+            string nextOperator = operatorStack.Pop();
+            double prevVal = valStack.Pop();
+            if (nextOperator.Equals("/"))
+            {
+                valStack.Push(prevVal / currentNum);
+            }
+            else
+            {
+                valStack.Push(prevVal * currentNum);
+            }
+        }
+
+        /// <summary>
         /// Enumerates the normalized versions of all of the variables that occur in this 
         /// formula.  No normalization may appear more than once in the enumeration, even
         /// if it appears more than once in this Formula.
@@ -250,21 +291,37 @@ namespace SpreadsheetUtilities
             {
                 throw new FormulaFormatException("Formula has no tokens");
             }
+
+            ///first token rule
+            if (tokens.First() != "(" && !isValid(tokens.First()) && !IsNumber(tokens.First()))
+            {
+                throw new FormulaFormatException("The first token in formula is not valid");
+            }
+
+            /// last token rule
+            if (tokens.Last() != ")" && !isValid(tokens.Last()) && !IsNumber(tokens.Last()))
+            {
+                throw new FormulaFormatException("The last token in formula is not valid");
+            }
+
             int leftParCount = 0;
             int rightParCount = 0;
             string prevToken = null;
             foreach (string token in tokens)
             {
                 /// specific token rule
-                if (!(token == "(" || token == ")" || token == "+") || token == "*" || token == "/" || isValid(token)) ///etc
+                if (!(token == "(" || token == ")" || IsOperator(token) || isValid(token) || IsNumber(token)))
                 {
                     throw new FormulaFormatException("Formula contains an invalid token.");
                 }
+
                 /// right parentheses rule
                 if (token == "(")
                 {
                     leftParCount++;
                 }
+
+                ///matching parentheses rule
                 if (token == ")")
                 {
                     rightParCount++;
@@ -274,8 +331,49 @@ namespace SpreadsheetUtilities
                     }
                 }
 
+                ///following rules
+                if (prevToken != null)
+                {
+                    if (prevToken == "(" || isValid(prevToken) || IsOperator(prevToken))
+                    {
+                        if (!(token == "(" || isValid(token)) || IsNumber(token))
+                        {
+                            throw new FormulaFormatException("formula has a left parenthesis or an operator " +
+                                "followed by something that is not a number or left parenthesis");
+                        }
+                    }
+                    if (prevToken == ")" || IsNumber(prevToken) || isValid(prevToken))
+                    {
+                        if (!(token == ")" || IsOperator(token)))
+                        {
+                            throw new FormulaFormatException("formula has a closing parenthesis or a number " +
+                                "followed by something other than a closing parenthesis or an operator");
+                        }
+                    }
+                }
                 prevToken = token;
             } 
+        }
+
+        /// <summary>
+        /// determines if a string token is either +, -, *, or /
+        /// </summary>
+        /// <param name="token">the token we are analyzing</param>
+        /// <returns>bool, whether or not token is a mathematical operator</returns>
+        private static bool IsOperator(string token)
+        {
+            return (token == "+" || token == "-" || token == "*" || token == "/");
+        }
+
+        /// <summary>
+        /// allows CheckValidFormula to determine if something is a number without the out parameter in double.TryParse
+        /// that is not needed in the method. Also increases readability of the method
+        /// </summary>
+        /// <param name="token">the token we are checking to see if it is a number</param>
+        /// <returns>bool, whether or not the token is a number</returns>
+        private static bool IsNumber(string token)
+        {
+            return double.TryParse(token, out _);
         }
     }
 }
