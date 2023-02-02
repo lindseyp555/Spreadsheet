@@ -44,8 +44,10 @@ namespace SpreadsheetUtilities
     public class Formula
     {
         private readonly string formula;
-        private Func<string, string> normalize;
-        private Func<string, bool> isValid;
+        private readonly List<string> formulaTokens;
+        private readonly List<string> variables;
+        private readonly Func<string, string> normalize;
+        private readonly Func<string, bool> isValid;
 
         /// <summary>
         /// Creates a Formula from a string that consists of an infix expression written as
@@ -58,10 +60,6 @@ namespace SpreadsheetUtilities
         public Formula(String formula) :
             this(formula, s => s, s => true)
         {
-            CheckValidFormula(formula);
-            this.formula = formula;
-            normalize = s => s;
-            isValid = s => true;
         }
 
         /// <summary>
@@ -88,10 +86,29 @@ namespace SpreadsheetUtilities
         /// </summary>
         public Formula(String formula, Func<string, string> normalize, Func<string, bool> isValid)
         {
-            CheckValidFormula(formula);
             this.formula = formula;
             this.normalize = normalize;
             this.isValid = isValid;
+            formulaTokens = GetTokens(formula).ToList<string>();
+            CheckValidFormula(formula);
+            variables = new List<string>();
+            StringBuilder sb = new();
+            foreach(string token in formulaTokens)
+            {
+                if (IsOperator(token))
+                {
+                    sb.Append(token);
+                }
+                if (IsVariable(token))
+                {
+                    sb.Append(normalize(token));
+                    variables.Add(token);
+                }
+                if (Double.TryParse(token, out double doubVal))
+                {
+                    sb.Append(doubVal);
+                }
+            }
         }
 
         /// <summary>
@@ -132,23 +149,36 @@ namespace SpreadsheetUtilities
 
                 if (double.TryParse(substring, out double doub)) /// I referred to learn.microsoft.com to learn how to compare types and parse and tryparse methods
                 {
-                    EvaluateDouble(doub, valStack, operatorStack);
-                    continue;
-                }
-
-                if (isValid(substring)) ///found on learn.microsoft.com
-                {
-                    double variableVal = 0;
                     try
                     {
-                        variableVal = double.Parse(substring);
+                        EvaluateDouble(doub, valStack, operatorStack);
+                        continue;
+                    }
+                    catch
+                    {
+                        return new FormulaError("cannot divide by 0");
+                    } 
+                }
+
+                if (IsVariable(substring)) ///found on learn.microsoft.com
+                {
+                    double variableVal = 0;
+                    try 
+                    {
+                        variableVal = lookup(substring);
                     }
                     catch /// if the delegate cannot find a value for the variable, throw exception
                     {
-                        ///formula error
+                        return new FormulaError("value of the variable was not found");
                     }
-
-                    EvaluateDouble(variableVal, valStack, operatorStack);
+                    try
+                    {
+                        EvaluateDouble(variableVal, valStack, operatorStack);
+                    }
+                    catch
+                    {
+                        return new FormulaError("cannot divide by 0");
+                    }
                     continue;
                 }
 
@@ -173,8 +203,15 @@ namespace SpreadsheetUtilities
 
                 if (substring.Equals(")"))
                 {
-                    EvaluateRightPar(valStack, operatorStack);
-                    continue;
+                    try
+                    {
+                        EvaluateRightPar(valStack, operatorStack);
+                        continue;
+                    }
+                    catch
+                    {
+                        return new FormulaError("cannot divide by 0");
+                    }
                 }
             }
             ///Now we have gone through all the tokens, so if there is one more operation left, perform it
@@ -250,14 +287,13 @@ namespace SpreadsheetUtilities
         {
             double secondVal = valStack.Pop();
             double firstVal = valStack.Pop();
-            if (operatorStack.Peek().Equals("+"))
+            string op = operatorStack.Pop();
+            if (op.Equals("+"))
             {
-                operatorStack.Pop();
                 valStack.Push(firstVal + secondVal);
             }
             else
             {
-                operatorStack.Pop();
                 valStack.Push(firstVal - secondVal);
             }
         }
@@ -295,14 +331,7 @@ namespace SpreadsheetUtilities
         /// </summary>
         public IEnumerable<String> GetVariables()
         {
-            IEnumerable<string> tokens = GetTokens(formula);
-            
-            foreach(var token in tokens)
-            {
-                if (isValid(token)) {
-                    yield return token;
-                }
-            }
+            return variables;
         }
 
         /// <summary>
@@ -344,7 +373,11 @@ namespace SpreadsheetUtilities
         /// </summary>
         public override bool Equals(object? obj)
         {
-            return false;
+            if (obj == null || !(obj is Formula))
+            {
+                return false;
+            }
+            return (formula == obj.ToString());
         }
 
         /// <summary>
@@ -354,7 +387,7 @@ namespace SpreadsheetUtilities
         /// </summary>
         public static bool operator ==(Formula f1, Formula f2)
         {
-            return false;
+            return (f1.ToString() == f2.ToString());
         }
 
         /// <summary>
@@ -364,7 +397,7 @@ namespace SpreadsheetUtilities
         /// </summary>
         public static bool operator !=(Formula f1, Formula f2)
         {
-            return false;
+            return !(f1 == f2);
         }
 
         /// <summary>
@@ -374,7 +407,7 @@ namespace SpreadsheetUtilities
         /// </summary>
         public override int GetHashCode()
         {
-            return 0;
+            return formula.GetHashCode();
         }
 
         /// <summary>
@@ -393,7 +426,7 @@ namespace SpreadsheetUtilities
             String doublePattern = @"(?: \d+\.\d* | \d*\.\d+ | \d+ ) (?: [eE][\+-]?\d+)?";
             String spacePattern = @"\s+";
             // Overall pattern
-            String pattern = String.Format("({0}) | ({1}) | ({2}) | ({3}) | ({4}) | ({ 5})", lpPattern, rpPattern, opPattern, varPattern, doublePattern, spacePattern);
+            String pattern = String.Format("({0}) | ({1}) | ({2}) | ({3}) | ({4}) | ({5})", lpPattern, rpPattern, opPattern, varPattern, doublePattern, spacePattern);
             // Enumerate matching tokens that don't consist solely of white space.
             foreach (String s in Regex.Split(formula, pattern, RegexOptions.IgnorePatternWhitespace))
             {
@@ -410,21 +443,21 @@ namespace SpreadsheetUtilities
         /// <param name="formula"></param>
         private void CheckValidFormula(string formula)
         {
-            IEnumerable<string> tokens = GetTokens(formula);
             /// one token rule
-            if (tokens.Count() == 0)
+            if (formulaTokens.Count() == 0)
             {
                 throw new FormulaFormatException("Formula has no tokens");
             }
 
             ///first token rule
-            if (tokens.First() != "(" && !isValid(tokens.First()) && !IsNumber(tokens.First()))
+            if ((formulaTokens.First() != "(") && (!isValid(formulaTokens.First())) && (!IsNumber(formulaTokens.First())))
             {
                 throw new FormulaFormatException("The first token in formula is not valid");
             }
 
             /// last token rule
-            if (tokens.Last() != ")" && !isValid(tokens.Last()) && !IsNumber(tokens.Last()))
+            string lastItem = formulaTokens.Last<string>();
+            if ((lastItem != ")") && !(isValid(lastItem)) && (!IsNumber(lastItem)))
             {
                 throw new FormulaFormatException("The last token in formula is not valid");
             }
@@ -432,10 +465,10 @@ namespace SpreadsheetUtilities
             int leftParCount = 0;
             int rightParCount = 0;
             string prevToken = null;
-            foreach (string token in tokens)
+            foreach (string token in formulaTokens)
             {
                 /// specific token rule
-                if (!(token == "(" || token == ")" || IsOperator(token) || isValid(token) || IsNumber(token)))
+                if (!(token == "(" || token == ")" || IsOperator(token) || IsVariable(token) || IsNumber(token)))
                 {
                     throw new FormulaFormatException("Formula contains an invalid token.");
                 }
@@ -459,17 +492,17 @@ namespace SpreadsheetUtilities
                 ///following rules
                 if (prevToken != null)
                 {
-                    if (prevToken == "(" || isValid(prevToken) || IsOperator(prevToken))
+                    if (prevToken == "(" || IsVariable(token) || IsOperator(prevToken))
                     {
-                        if (!(token == "(" || isValid(token)) || IsNumber(token))
+                        if (!((token == "(") || IsVariable(token) || IsNumber(token)))
                         {
                             throw new FormulaFormatException("formula has a left parenthesis or an operator " +
                                 "followed by something that is not a number or left parenthesis");
                         }
                     }
-                    if (prevToken == ")" || IsNumber(prevToken) || isValid(prevToken))
+                    if (prevToken == ")" || IsNumber(prevToken) || IsVariable(token))
                     {
-                        if (!(token == ")" || IsOperator(token)))
+                        if (!((token == ")") || IsOperator(token)))
                         {
                             throw new FormulaFormatException("formula has a closing parenthesis or a number " +
                                 "followed by something other than a closing parenthesis or an operator");
@@ -478,6 +511,10 @@ namespace SpreadsheetUtilities
                 }
                 prevToken = token;
             } 
+            if (leftParCount != rightParCount)
+            {
+                throw new FormulaFormatException("formula has an odd number of parentheses");
+            }
         }
 
         /// <summary>
@@ -499,6 +536,16 @@ namespace SpreadsheetUtilities
         private static bool IsNumber(string token)
         {
             return double.TryParse(token, out _);
+        }
+
+        /// <summary>
+        /// A method for determining if a given token is a variable.
+        /// </summary>
+        /// <param name="token"></param>
+        /// <returns></returns>
+        private bool IsVariable(string token)
+        {
+            return (Regex.IsMatch(token, @"^[a-zA-Z_]+\d+$") && isValid(token));
         }
     }
 }
