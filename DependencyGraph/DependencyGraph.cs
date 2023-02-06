@@ -71,7 +71,11 @@ namespace SpreadsheetUtilities
       /// </summary>
       public int this[string s]
         {
-            get { return dependeeList[s].Count; }
+            get { if (dependeeList.GetValueOrDefault(s) == null)
+                    return 0;
+                else
+                    return dependeeList[s].Count; }
+           
         }
 
         /// <summary>
