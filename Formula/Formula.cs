@@ -11,6 +11,7 @@
 // Change log:
 //  (Version 1.2) Changed the definition of equality with regards
 //                to numeric tokens
+//Full implementation by Lindsey Peterson, January 2023
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;

@@ -3,6 +3,7 @@
 // Version 1.2 - Daniel Kopta 
 //               (Clarified meaning of dependent and dependee.)
 //               (Clarified names in solution/project structure.)
+//Full implementation added by Lindsey Peterson, January 2023
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -65,11 +66,11 @@ namespace SpreadsheetUtilities
         /// <summary>
         /// The size of dependee(s).
         /// This property is an example of an indexer.  If dg is a DependencyGraph, you would
-      /// invoke it like this:
-      /// dg["a"]
-      /// It should return the size of dependees("a")
-      /// </summary>
-      public int this[string s]
+        /// invoke it like this:
+        /// dg["a"]
+        /// It should return the size of dependees("a")
+        /// </summary>
+        public int this[string s]
         {
             get { if (dependeeList.GetValueOrDefault(s) == null)
                     return 0;
