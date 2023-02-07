@@ -93,8 +93,9 @@ namespace SS
     /// </summary>
     public abstract class AbstractSpreadsheet
     {
+
         /// <summary>
-        /// Returns an Enumerable that can be used to enumerates 
+        /// Returns an Enumerable that can be used to enumerate 
         /// the names of all the non-empty cells in the spreadsheet.
         /// </summary>
         public abstract IEnumerable<String> GetNamesOfAllNonemptyCells();
