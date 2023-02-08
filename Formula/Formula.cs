@@ -46,7 +46,7 @@ namespace SpreadsheetUtilities
     {
         private readonly string formula;
         private readonly List<string> formulaTokens;
-        private readonly List<string> variables;
+        private readonly HashSet<string> variables;
         private readonly Func<string, string> normalize;
         private readonly Func<string, bool> isValid;
 
@@ -91,7 +91,7 @@ namespace SpreadsheetUtilities
             this.isValid = isValid;
             formulaTokens = GetTokens(formula).ToList<string>();
             CheckValidFormula(formula);
-            variables = new List<string>();
+            variables = new HashSet<string>();
             ///build up a "normalized" version of the formula to store in the field
             StringBuilder sb = new();
             foreach(string token in formulaTokens)
@@ -455,7 +455,7 @@ namespace SpreadsheetUtilities
             }
 
             /// last token rule
-            string lastItem = formulaTokens.Last<string>();
+            string lastItem = formulaTokens.Last();
             if (lastItem != ")" && !IsVariable(normalize(lastItem)) && !IsNumber(lastItem))
             {
                 throw new FormulaFormatException("The last token in formula is not valid");
@@ -545,7 +545,7 @@ namespace SpreadsheetUtilities
         /// <returns></returns>
         private bool IsVariable(string token)
         {
-            return (Regex.IsMatch(token, @"^[a-zA-Z_]+\d+$") && isValid(token));
+            return Regex.IsMatch(token, @"[a-zA-Z_]+\d*") && isValid(token);
         }
     }
 }
