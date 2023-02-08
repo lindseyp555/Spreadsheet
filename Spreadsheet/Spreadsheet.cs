@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace SS
 {
     /// <summary>
-    /// 
+    /// A class designed to hold data in a spreadsheet.
     /// </summary>
     public class Spreadsheet : AbstractSpreadsheet
     {
@@ -26,11 +26,7 @@ namespace SS
             cells = new();
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="name"></param>
-        /// <returns></returns>
+        ///<inheritdoc/>
         public override object GetCellContents(string name)
         {
             if (cells[name] == null)
@@ -40,54 +36,28 @@ namespace SS
             return cells[name].contents;
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <returns></returns>
+        /// <inheritdoc/>
         public override IEnumerable<string> GetNamesOfAllNonemptyCells()
         {
-            throw new NotImplementedException();
+            Dictionary<string, Cell>.KeyCollection keys = cells.Keys; ///learn.microsoft.com for details on dictionary API
+            return keys.ToList();
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="name"></param>
-        /// <param name="number"></param>
-        /// <returns>
-        ///   The method returns a set consisting of name plus the names of all 
-        ///   other cells whose value depends, directly or indirectly, on the 
-        ///   named cell.
-        /// 
-        ///   <para>
-        ///     For example, if name is A1, B1 contains A1*2, and C1 contains B1+A1, the
-        ///     set {A1, B1, C1} is returned.
-        ///   </para>
-        /// </returns>
+        /// <inheritdoc/>
         public override ISet<string> SetCellContents(string name, double number)
         {
             cells[name].contents = number;
             return GetAllDependees(name);
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="name"></param>
-        /// <param name="text"></param>
-        /// <returns></returns>
+        /// <inheritdoc/>
         public override ISet<string> SetCellContents(string name, string text)
         {
             cells[name].contents = text;
             return GetAllDependees(name);
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="name"></param>
-        /// <param name="formula"></param>
-        /// <returns></returns>
+        /// <inheritdoc/>
         public override ISet<string> SetCellContents(string name, Formula formula)
         {
             cells[name].contents = formula;
@@ -99,11 +69,7 @@ namespace SS
             return GetAllDependees(name);
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="name"></param>
-        /// <returns></returns>
+        /// <inheritdoc/>
         protected override IEnumerable<string> GetDirectDependents(string name)
         {
             return depGraph.GetDependees(name);
@@ -115,6 +81,8 @@ namespace SS
         /// <returns>The set of all dependees of a cell</returns>
         private ISet<string> GetAllDependees(string name)
         {
+            HashSet<string> allDependees = new();
+            return allDependees;
         }
         
     }
@@ -124,9 +92,9 @@ namespace SS
     /// </summary>
     internal class Cell
     {
-        public string name;
-        public object contents;
-        public Cell(string name, object contents)
+        internal string name;
+        internal object contents;
+        internal Cell(string name, object contents)
         {
             this.name = name;
             this.contents = contents;

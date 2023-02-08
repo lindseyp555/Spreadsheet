@@ -24,6 +24,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FormulaTests", "FormulaTest
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spreadsheet", "Spreadsheet\Spreadsheet.csproj", "{0B582FB5-59B2-43F6-B18C-F6452D9E6DC6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpreadsheetTests", "SpreadsheetTests\SpreadsheetTests.csproj", "{5B964F42-9631-4F04-9909-7CC0F0E3A6AD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -62,6 +64,10 @@ Global
 		{0B582FB5-59B2-43F6-B18C-F6452D9E6DC6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0B582FB5-59B2-43F6-B18C-F6452D9E6DC6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0B582FB5-59B2-43F6-B18C-F6452D9E6DC6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5B964F42-9631-4F04-9909-7CC0F0E3A6AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5B964F42-9631-4F04-9909-7CC0F0E3A6AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5B964F42-9631-4F04-9909-7CC0F0E3A6AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5B964F42-9631-4F04-9909-7CC0F0E3A6AD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
