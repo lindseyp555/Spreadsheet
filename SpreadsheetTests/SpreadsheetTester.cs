@@ -13,10 +13,18 @@ namespace SpreadsheetTests
         }
 
         [TestMethod]
-        public void TestGetCellContents()
+        public void TestGetCellContentsEmpty()
         {
             Spreadsheet ss = new();
             Assert.AreEqual(ss.GetCellContents("a1"), "");
+        }
+
+        [TestMethod]
+        public void TestGetCellContentsNotNull()
+        {
+            Spreadsheet ss = new();
+            ss.SetCellContents("r4", "pizza");
+            Assert.AreEqual(ss.GetCellContents("a1"), "pizza");
         }
 
         [TestMethod]

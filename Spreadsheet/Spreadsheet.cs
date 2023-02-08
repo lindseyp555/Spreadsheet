@@ -29,7 +29,7 @@ namespace SS
         ///<inheritdoc/>
         public override object GetCellContents(string name)
         {
-            if (cells[name] == null)
+            if (!cells.ContainsKey(name))
             {
                 return "";
             }
