@@ -545,7 +545,7 @@ namespace SpreadsheetUtilities
         /// <returns></returns>
         private bool IsVariable(string token)
         {
-            return Regex.IsMatch(token, @"[a-zA-Z_]+\d*") && isValid(token);
+            return Regex.IsMatch(token, @"^[a-zA-Z_]+\d*$") && isValid(token);
         }
     }
 }
