@@ -1,4 +1,14 @@
-﻿// Written by Joe Zachary for CS 3500, September 2013
+﻿///<summary>
+/// Written by Joe Zachary for CS 3500, September 2013
+///Visit comments written by Lindsey Peterson, February 2023
+/// Course:    CS 3500, University of Utah, School of Computing
+/// Copyright: CS 3500 and Lindsey Peterson - This work may not 
+///            be copied for use in Academic Coursework.
+/// 
+/// File Contents:
+/// 
+/// An abstract class meant to be used for implementing the spreadsheet class.
+///</summary>
 
 using System;
 using System.Collections.Generic;
@@ -317,9 +327,9 @@ namespace SS
 
 
         /// <summary>
-        /// A helper for the GetCellsToRecalculate method.
-        /// 
-        ///   -- You should fully comment what is going on below using XML tags as appropriate --
+        /// A helper method for GetCellsToRecalculate that determines if there are any cycles in the dependency graph.
+        /// Recursively visits all of the dependents of a cell and marks them as visited. If we return to a visited cell,
+        /// throw CircularException.
         /// </summary>
         private void Visit(String start, String name, ISet<String> visited, LinkedList<String> changed)
         {

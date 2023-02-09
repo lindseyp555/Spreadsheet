@@ -1,4 +1,22 @@
-﻿//implementation added by Lindsey Peterson, February 2023
+﻿/// <summary>
+/// Author:    Lindsey Peterson
+/// Partner:   None
+/// Date:      2/9/2023
+/// Course:    CS 3500, University of Utah, School of Computing
+/// Copyright: CS 3500 and Lindsey Peterson - This work may not 
+///            be copied for use in Academic Coursework.
+///
+/// I, Lindsey Peterson, certify that I wrote this code from scratch and
+/// did not copy it in part or whole from another source.  All 
+/// references used in the completion of the assignments are cited 
+/// in my README file.
+///
+/// File Contents
+///
+///    A spreadsheet class that holds cells and data inside the cells. Uses
+///    formula class and dependency graph class to keep track of dependencies and cell
+///    contents.
+/// </summary>
 using SpreadsheetUtilities;
 using System;
 using System.Collections.Generic;
@@ -117,7 +135,7 @@ namespace SS
         /// <exception cref="InvalidNameException">if the name does not match the pattern</exception>
         private void CheckValidCellName(string name)
         {
-            if (!Regex.IsMatch(name, @"^[a-zA-Z_]+\d*$"))
+            if (!Regex.IsMatch(name, @"^[a-zA-Z_]+\d*$") || name == null)
             {
                 throw new InvalidNameException();
             }

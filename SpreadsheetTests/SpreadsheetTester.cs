@@ -1,4 +1,20 @@
-//Tests written by Lindsey Peterson
+/// <summary>
+/// Author:    Lindsey Peterson
+/// Partner:   None
+/// Date:      2/9/2023
+/// Course:    CS 3500, University of Utah, School of Computing
+/// Copyright: CS 3500 and Lindsey Peterson - This work may not 
+///            be copied for use in Academic Coursework.
+///
+/// I, Lindsey Peterson, certify that I wrote this code from scratch and
+/// did not copy it in part or whole from another source.  All 
+/// references used in the completion of the assignments are cited 
+/// in my README file.
+///
+/// File Contents
+///
+///    Tests to thoroughly check the implementation in the Spreadsheet class.
+/// </summary>
 using SpreadsheetUtilities;
 using SS;
 
@@ -91,13 +107,12 @@ namespace SpreadsheetTests
         }
 
         [TestMethod]
-        public void StressTest()
+        public void TestReturnOfSetContents()
         {
             Spreadsheet ss = new();
             Assert.IsTrue(ss.SetCellContents("a1", new Formula("5*5")).Count == 1);
             Assert.IsTrue(ss.SetCellContents("b2", "cat").Count == 1);
             Assert.IsTrue(ss.SetCellContents("c3", 55).Count == 1);
-
         }
 
         [TestMethod]
@@ -131,6 +146,5 @@ namespace SpreadsheetTests
             Spreadsheet ss = new();
             ss.GetCellContents("4");
         }
-
     }
 }
