@@ -46,58 +46,62 @@ namespace SS
         /// <inheritdoc/>
         public override ISet<string> SetCellContents(string name, double number)
         {
-            cells[name].contents = number;
-            return GetAllDependees(name);
+            cells.Remove(name);
+            cells.Add(name, new Cell(name, number));
+            depGraph.ReplaceDependees(name, new HashSet<string>());
+            return GetCellsToRecalculate(name).ToHashSet();
         }
 
         /// <inheritdoc/>
         public override ISet<string> SetCellContents(string name, string text)
         {
-            cells[name].contents = text;
-            return GetAllDependees(name);
+            cells.Remove(name);
+            cells.Add(name, new Cell(name, text));
+            depGraph.ReplaceDependees(name, new HashSet<string>());
+            return GetCellsToRecalculate(name).ToHashSet();
         }
 
         /// <inheritdoc/>
         public override ISet<string> SetCellContents(string name, Formula formula)
         {
-            cells[name].contents = formula;
+            List<string> oldDependees = depGraph.GetDependees(name).ToList();
             List<string> dependees = formula.GetVariables().ToList();
-            foreach (string dependee in dependees)
+            ISet<string> allDependees = new HashSet<string>();
+            depGraph.ReplaceDependees(name, dependees);
+            ///making sure we are not adding a circular dependency. If we are, set
+            ///depGraph back to the way it was before.
+            try
             {
-                depGraph.AddDependency(name, dependee);
+                allDependees = GetCellsToRecalculate(name).ToHashSet();
             }
-            return GetAllDependees(name);
+            catch
+            {
+                depGraph.ReplaceDependees(name, oldDependees);
+                throw;
+            }
+            cells.Remove(name);
+            cells.Add(name, new Cell(name, formula));
+            return allDependees;
         }
 
         /// <inheritdoc/>
         protected override IEnumerable<string> GetDirectDependents(string name)
         {
-            return depGraph.GetDependees(name);
+            return depGraph.GetDependents(name);
         }
-        
-        /// <summary>
-        /// gets the list of all dependees of a cell, meant to be used in the SetCellContents methods.
-        /// </summary>
-        /// <returns>The set of all dependees of a cell</returns>
-        private ISet<string> GetAllDependees(string name)
-        {
-            HashSet<string> allDependees = new();
-            return allDependees;
-        }
-        
-    }
 
-    /// <summary>
-    /// An object that contains the name and the contents of a single cell in a spreadsheet.
-    /// </summary>
-    internal class Cell
-    {
-        internal string name;
-        internal object contents;
-        internal Cell(string name, object contents)
+        /// <summary>
+        /// An object that contains the name and the contents of a single cell in a spreadsheet.
+        /// </summary>
+        private class Cell
         {
-            this.name = name;
-            this.contents = contents;
+            public string name;
+            public object contents;
+            public Cell(string name, object contents)
+            {
+                this.name = name;
+                this.contents = contents;
+            }
         }
     }
 }
