@@ -90,5 +90,47 @@ namespace SpreadsheetTests
             Assert.AreEqual(ss.GetCellContents("v64"), "");
         }
 
+        [TestMethod]
+        public void StressTest()
+        {
+            Spreadsheet ss = new();
+            Assert.IsTrue(ss.SetCellContents("a1", new Formula("5*5")).Count == 1);
+            Assert.IsTrue(ss.SetCellContents("b2", "cat").Count == 1);
+            Assert.IsTrue(ss.SetCellContents("c3", 55).Count == 1);
+
+        }
+
+        [TestMethod]
+        public void TestEmptyIsEmpty()
+        {
+            Spreadsheet ss = new();
+            ss.SetCellContents("a1", "");
+            Assert.IsFalse(ss.GetNamesOfAllNonemptyCells().Contains("a1"));
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(ArgumentNullException))]
+        public void TestSetCellContentsNullFormula()
+        {
+            Spreadsheet ss = new();
+            ss.SetCellContents("f4", new Formula(null));
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(InvalidNameException))]
+        public void TestSetCellContentsBadName()
+        {
+            Spreadsheet ss = new();
+            ss.SetCellContents("4", 85);
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(InvalidNameException))]
+        public void TestGetContentsBadName()
+        {
+            Spreadsheet ss = new();
+            ss.GetCellContents("4");
+        }
+
     }
 }
