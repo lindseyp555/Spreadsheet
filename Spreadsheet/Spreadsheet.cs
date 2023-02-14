@@ -37,6 +37,8 @@ namespace SS
         private Dictionary<string, Cell> cells;
         private HashSet<string> nonEmptyCells;
 
+        public override bool Changed { get => throw new NotImplementedException(); protected set => throw new NotImplementedException(); }
+
         /// <summary>
         /// Creates a new spreadsheet with an empty dependency graph and empty cell dictionary.
         /// </summary>
@@ -77,7 +79,7 @@ namespace SS
         }
 
         /// <inheritdoc/>
-        public override ISet<string> SetCellContents(string name, string text)
+        protected override IList<string> SetCellContents(string name, string text)
         {
             CheckValidCellName(name);
             ///setting cell contents may overwrite old data, so get rid of any old data that may exist
@@ -93,11 +95,11 @@ namespace SS
             ///then add new data
             cells.Add(name, new Cell(name, text));
             depGraph.ReplaceDependees(name, new HashSet<string>());
-            return GetCellsToRecalculate(name).ToHashSet();
+            return GetCellsToRecalculate(name).ToList();
         }
 
         /// <inheritdoc/>
-        public override ISet<string> SetCellContents(string name, Formula formula)
+        protected override IList<string> SetCellContents(string name, Formula formula)
         {
             CheckValidCellName(name);
             ///making sure we are not adding a circular dependency. If we are, set
@@ -119,7 +121,7 @@ namespace SS
             cells.Remove(name);
             nonEmptyCells.Add(name);
             cells.Add(name, new Cell(name, formula));
-            return allDependees;
+            return allDependees.ToList();
         }
 
         /// <inheritdoc/>
@@ -139,6 +141,26 @@ namespace SS
             {
                 throw new InvalidNameException();
             }
+        }
+
+        public override object GetCellValue(string name)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override IList<string> SetContentsOfCell(string name, string content)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override string GetSavedVersion(string filename)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Save(string filename)
+        {
+            throw new NotImplementedException();
         }
 
         /// <summary>
