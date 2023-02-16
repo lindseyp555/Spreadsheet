@@ -20,33 +20,46 @@
 using SpreadsheetUtilities;
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Net.Sockets;
+using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Xml;
 
 namespace SS
 {
+
     /// <summary>
     /// A class designed to hold data in a spreadsheet.
     /// </summary>
     public class Spreadsheet : AbstractSpreadsheet
     {
-        private DependencyGraph depGraph;
-        private Dictionary<string, Cell> cells;
-        private HashSet<string> nonEmptyCells;
+        private DependencyGraph depGraph = new();
+        private Dictionary<string, Cell> cells = new();
+        private HashSet<string> nonEmptyCells = new();
+        private bool isChanged = false;
 
-        public override bool Changed { get => throw new NotImplementedException(); protected set => throw new NotImplementedException(); }
+        public override bool Changed { get => isChanged; protected set => throw new NotImplementedException(); }
 
         /// <summary>
         /// Creates a new spreadsheet with an empty dependency graph and empty cell dictionary.
         /// </summary>
-        public Spreadsheet() 
+        public Spreadsheet() : base(s => true, s => s, "version")
         {
-            depGraph = new();
-            cells = new();
-            nonEmptyCells = new();
+        }
+            
+
+        public Spreadsheet(Func<string, bool> isValid, Func<string, string> normalize, string version) :
+            base(isValid, normalize, version)
+        {
+        }
+
+        public Spreadsheet(string filepath, Func<string, bool> isValid, Func<string, string> normalize, string version) :
+            base(isValid, normalize, version)
+        {
         }
 
         ///<inheritdoc/>
@@ -67,7 +80,7 @@ namespace SS
         }
 
         /// <inheritdoc/>
-        public override ISet<string> SetCellContents(string name, double number)
+        protected override IList<string> SetCellContents(string name, double number)
         {
             CheckValidCellName(name);
             ///get rid of any old data that may exist, then add the new data
@@ -75,7 +88,7 @@ namespace SS
             nonEmptyCells.Add(name);
             cells.Add(name, new Cell(name, number));
             depGraph.ReplaceDependees(name, new HashSet<string>());
-            return GetCellsToRecalculate(name).ToHashSet();
+            return GetCellsToRecalculate(name).ToList();
         }
 
         /// <inheritdoc/>
@@ -145,22 +158,88 @@ namespace SS
 
         public override object GetCellValue(string name)
         {
-            throw new NotImplementedException();
+            return cells[name].value;
         }
 
+        /// <summary>
+        /// Finds the value of a cell and returns it, or throws an exception if not a number.
+        /// Meant to be used when evaluating a formula, hence the restriction to double type.
+        /// </summary>
+        /// <param name="name">The name of the cell whose value we want</param>
+        /// <returns>the value inside the cell</returns>
+        /// <exception cref="ArgumentException">thrown if value is not a double</exception>
+        private double GetCellValueLookup(string name)
+        {
+            object cellValue = GetCellValue(name);
+            if (cellValue is double doub)
+            {
+                return doub;
+            }
+            else
+            {
+                throw new ArgumentException();
+            }
+        }
+
+        /// <summary>
+        /// Adds contents to a cell by determining first if the contents is a number, string, or formula. Then calls
+        /// the proper SetCellContents method.
+        /// </summary>
+        /// <param name="name">The name of the cell we are adding to</param>
+        /// <param name="content">The thing we are adding to the cell</param>
+        /// <returns>A list consisting of the cell name and all of its dependents.</returns>
         public override IList<string> SetContentsOfCell(string name, string content)
         {
-            throw new NotImplementedException();
+            List<string> cellsToRecalculate = new();
+            if (Double.TryParse(content, out double resultDoub))
+            {
+                cellsToRecalculate = SetCellContents(name, resultDoub).ToList();
+            }
+            else if (content.StartsWith("="))
+            {
+                cellsToRecalculate = SetCellContents(name, new Formula(content)).ToList();
+            }
+            else
+            {
+                cellsToRecalculate = SetCellContents(name, content).ToList();
+            }
+            foreach (string cell in cellsToRecalculate)
+            {
+                object obj = cells[cell].contents;
+                if (obj is Formula form)
+                {
+                    cells[cell].value = form.Evaluate(GetCellValueLookup); ///figure out lookup
+                }
+            }
+            return cellsToRecalculate;
         }
 
         public override string GetSavedVersion(string filename)
         {
+            //XmlReader reader = XmlReader.Create(filename);
+            //try
+            //{
+            //    //what is version information?
+            //}
+            //catch
+            //{
+            //    throw new SpreadsheetReadWriteException("problem reading the file");
+            //}
+            //finally
+            //{
+            //    reader.Dispose();
+            //}
             throw new NotImplementedException();
         }
 
         public override void Save(string filename)
         {
-            throw new NotImplementedException();
+            XmlWriter writer = XmlWriter.Create(filename);
+        }
+
+        private bool isValidVariable(string variable)
+        {
+            return (Regex.IsMatch(variable, @"^[a-zA-Z]+\d+$") && IsValid(variable));
         }
 
         /// <summary>
@@ -170,10 +249,26 @@ namespace SS
         {
             public string name;
             public object contents;
-            public Cell(string name, object contents)
+            public object value;
+            public Cell(string name, string contents)
             {
                 this.name = name;
                 this.contents = contents;
+                this.value = contents;
+            }
+
+            public Cell(string name, double contents)
+            {
+                this.name = name;
+                this.contents = contents;
+                this.value = contents;
+            }
+
+            public Cell(string name, Formula contents)
+            {
+                this.name = name;
+                this.contents = contents;
+                value = contents.ToString();
             }
         }
     }
