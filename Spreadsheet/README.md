@@ -8,11 +8,11 @@ Project: Spreadsheet
 Copyright: CS 3500 and Lindsey Peterson. This work may not be copied for use in Academic Coursework.
 
 #Comments to evaluators:
-Currently the code does not manually check for nulls; this was based on info I got from the TAs.
+
 
 #Assignment specific topics:
 Using formula and dependency graph to construct a class that holds spreadsheet data. Also made 
-a cell class to hold the information in a cell.
+a cell class to hold the information in a cell. The cell has a name, contents, and value.
 
 #Consulted peers:
 Emma Luk
@@ -21,3 +21,4 @@ Josh Wright
 
 #References:
 learn.Microsoft.com for more information on dictionaries.
+csharp.net-tutorials.com for help using XmlWriter class.

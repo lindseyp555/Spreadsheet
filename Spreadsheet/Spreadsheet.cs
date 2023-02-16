@@ -40,18 +40,16 @@ namespace SS
         private DependencyGraph depGraph = new();
         private Dictionary<string, Cell> cells = new();
         private HashSet<string> nonEmptyCells = new();
-        private bool isChanged = false;
 
-        public override bool Changed { get => isChanged; protected set => throw new NotImplementedException(); }
+        public override bool Changed { get; protected set; }
 
         /// <summary>
         /// Creates a new spreadsheet with an empty dependency graph and empty cell dictionary.
         /// </summary>
-        public Spreadsheet() : base(s => true, s => s, "version")
+        public Spreadsheet() : base(s => true, s => s, "default")
         {
         }
             
-
         public Spreadsheet(Func<string, bool> isValid, Func<string, string> normalize, string version) :
             base(isValid, normalize, version)
         {
@@ -190,6 +188,7 @@ namespace SS
         /// <returns>A list consisting of the cell name and all of its dependents.</returns>
         public override IList<string> SetContentsOfCell(string name, string content)
         {
+            Changed = true;
             List<string> cellsToRecalculate = new();
             if (Double.TryParse(content, out double resultDoub))
             {
@@ -216,25 +215,32 @@ namespace SS
 
         public override string GetSavedVersion(string filename)
         {
-            //XmlReader reader = XmlReader.Create(filename);
-            //try
-            //{
-            //    //what is version information?
-            //}
-            //catch
-            //{
-            //    throw new SpreadsheetReadWriteException("problem reading the file");
-            //}
-            //finally
-            //{
-            //    reader.Dispose();
-            //}
-            throw new NotImplementedException();
+            string version;
+            XmlReader reader = XmlReader.Create(filename);
+            try
+            {
+                return version = reader.GetAttribute("version");
+            }
+            catch
+            {
+                throw new SpreadsheetReadWriteException("problem reading the file");
+            }
         }
 
-        public override void Save(string filename)
+        public override void Save(string filename) ///csharp.net-tutorials.com for help using XmlWriter class
         {
+            Changed = false;
             XmlWriter writer = XmlWriter.Create(filename);
+            writer.WriteStartDocument();
+            writer.WriteStartElement("Spreadsheet");
+            writer.WriteStartElement("cells");
+            foreach (string cellName in nonEmptyCells)
+            {
+                cells[cellName].WriteXml(writer);
+            }
+            writer.WriteEndElement();
+            writer.WriteEndElement();
+            writer.WriteEndDocument();
         }
 
         private bool isValidVariable(string variable)
@@ -269,6 +275,15 @@ namespace SS
                 this.name = name;
                 this.contents = contents;
                 value = contents.ToString();
+            }
+
+            public void WriteXml(XmlWriter writer)
+            {
+                writer.WriteStartElement("cell");
+                writer.WriteElementString("name", this.name);
+                writer.WriteElementString("contents", this.contents.ToString());
+                writer.WriteElementString("value", this.value.ToString());
+                writer.WriteEndElement();
             }
         }
     }
