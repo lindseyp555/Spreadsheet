@@ -215,32 +215,37 @@ namespace SS
 
         public override string GetSavedVersion(string filename)
         {
-            string version;
-            XmlReader reader = XmlReader.Create(filename);
-            try
+            using(XmlReader reader = XmlReader.Create(filename))
             {
-                return version = reader.GetAttribute("version");
-            }
-            catch
-            {
-                throw new SpreadsheetReadWriteException("problem reading the file");
+                while (reader.Read())
+                {
+
+                }
             }
         }
 
         public override void Save(string filename) ///csharp.net-tutorials.com for help using XmlWriter class
         {
-            Changed = false;
-            XmlWriter writer = XmlWriter.Create(filename);
-            writer.WriteStartDocument();
-            writer.WriteStartElement("Spreadsheet");
-            writer.WriteStartElement("cells");
-            foreach (string cellName in nonEmptyCells)
+            XmlWriterSettings settings = new();
+            settings.Indent = true;
+            settings.IndentChars = "   ";
+
+            using(XmlWriter writer = XmlWriter.Create(filename))
             {
-                cells[cellName].WriteXml(writer);
+                writer.WriteStartDocument();
+                writer.WriteStartElement("Spreadsheet");
+                writer.WriteAttributeString("version", Version);
+
+                writer.WriteStartElement("cells");
+                foreach (string cellName in nonEmptyCells)
+                {
+                    cells[cellName].WriteXml(writer);
+                }
+                writer.WriteEndElement();
+                writer.WriteEndElement();
+                writer.WriteEndDocument();
             }
-            writer.WriteEndElement();
-            writer.WriteEndElement();
-            writer.WriteEndDocument();
+            Changed = false;
         }
 
         private bool isValidVariable(string variable)

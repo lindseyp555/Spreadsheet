@@ -40,7 +40,7 @@ namespace SpreadsheetTests
         public void TestGetCellContentsNotNull()
         {
             Spreadsheet ss = new();
-            ss.SetCellContents("r4", "pizza");
+            ss.SetContentsOfCell("r4", "pizza");
             Assert.AreEqual(ss.GetCellContents("r4"), "pizza");
         }
 
@@ -48,8 +48,8 @@ namespace SpreadsheetTests
         public void TestGetNamesOfAllNonEmptyCells()
         {
             Spreadsheet ss = new();
-            ss.SetCellContents("a1", "cat");
-            ss.SetCellContents("b23", "tree");
+            ss.SetContentsOfCell("a1", "cat");
+            ss.SetContentsOfCell("b23", "tree");
             Assert.IsTrue(ss.GetNamesOfAllNonemptyCells().Contains("a1"));
             Assert.IsTrue(ss.GetNamesOfAllNonemptyCells().Contains("b23"));
         }
@@ -58,7 +58,7 @@ namespace SpreadsheetTests
         public void TestSetCellContentsNumber()
         {
             Spreadsheet ss = new();
-            ss.SetCellContents("r3", 43.0);
+            ss.SetContentsOfCell("r3", "43");
             Assert.AreEqual(ss.GetCellContents("r3"), 43.0);
         }
 
@@ -66,24 +66,24 @@ namespace SpreadsheetTests
         public void TestSetCellContentsFormula()
         {
             Spreadsheet ss = new();
-            ss.SetCellContents("a1", new Formula("t5+5"));
-            Assert.IsTrue(ss.SetCellContents("t5", new Formula("3+5")).Contains("a1"));
+            ss.SetContentsOfCell("a1", "=t5+5");
+            Assert.IsTrue(ss.SetContentsOfCell("t5", "=3+5").Contains("a1"));
         }
 
         [TestMethod]
         public void TestSetCellContentsReplace()
         {
             Spreadsheet ss = new();
-            ss.SetCellContents("t4", new Formula("r3"));
-            Assert.IsFalse(ss.SetCellContents("t4", 5.0).Contains("r3"));
+            ss.SetContentsOfCell("t4", "=r3");
+            Assert.IsFalse(ss.SetContentsOfCell("t4", "5").Contains("r3"));
         }
 
         [TestMethod]
         public void TestSetCellContentsString()
         {
             Spreadsheet ss = new();
-            ss.SetCellContents("t3", "string");
-            ss.SetCellContents("t3", "ouch");
+            ss.SetContentsOfCell("t3", "string");
+            ss.SetContentsOfCell("t3", "ouch");
             Assert.AreEqual(ss.GetCellContents("t3"), "ouch");
         }
 
@@ -92,17 +92,17 @@ namespace SpreadsheetTests
         public void TestErrorCircularDependency()
         {
             Spreadsheet ss = new();
-            ss.SetCellContents("x", new Formula("e"));
-            ss.SetCellContents("e", new Formula("u"));
-            ss.SetCellContents("u", new Formula("x"));
+            ss.SetContentsOfCell("x", "=e");
+            ss.SetContentsOfCell("e", "=u");
+            ss.SetContentsOfCell("u", "=x");
         }
 
         [TestMethod]
         public void TestRemoveContentsOfCell()
         {
             Spreadsheet ss = new();
-            ss.SetCellContents("v64", 45);
-            ss.SetCellContents("v64", "");
+            ss.SetContentsOfCell("v64", "45");
+            ss.SetContentsOfCell("v64", "");
             Assert.AreEqual(ss.GetCellContents("v64"), "");
         }
 
@@ -110,16 +110,16 @@ namespace SpreadsheetTests
         public void TestReturnOfSetContents()
         {
             Spreadsheet ss = new();
-            Assert.IsTrue(ss.SetCellContents("a1", new Formula("5*5")).Count == 1);
-            Assert.IsTrue(ss.SetCellContents("b2", "cat").Count == 1);
-            Assert.IsTrue(ss.SetCellContents("c3", 55).Count == 1);
+            Assert.IsTrue(ss.SetContentsOfCell("a1", "=5*5").Count == 1);
+            Assert.IsTrue(ss.SetContentsOfCell("b2", "cat").Count == 1);
+            Assert.IsTrue(ss.SetContentsOfCell("c3", "55").Count == 1);
         }
 
         [TestMethod]
         public void TestEmptyIsEmpty()
         {
             Spreadsheet ss = new();
-            ss.SetCellContents("a1", "");
+            ss.SetContentsOfCell("a1", "");
             Assert.IsFalse(ss.GetNamesOfAllNonemptyCells().Contains("a1"));
         }
 
@@ -128,7 +128,7 @@ namespace SpreadsheetTests
         public void TestSetCellContentsNullFormula()
         {
             Spreadsheet ss = new();
-            ss.SetCellContents("f4", new Formula(null));
+            ss.SetContentsOfCell("f4", "");
         }
 
         [TestMethod]
@@ -136,7 +136,7 @@ namespace SpreadsheetTests
         public void TestSetCellContentsBadName()
         {
             Spreadsheet ss = new();
-            ss.SetCellContents("4", 85);
+            ss.SetContentsOfCell("4", "85");
         }
 
         [TestMethod]
