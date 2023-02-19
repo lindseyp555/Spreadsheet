@@ -80,6 +80,7 @@ namespace SS
         /// <inheritdoc/>
         protected override IList<string> SetCellContents(string name, double number)
         {
+            name = Normalize(name);
             CheckValidCellName(name);
             ///get rid of any old data that may exist, then add the new data
             cells.Remove(name);
@@ -92,6 +93,7 @@ namespace SS
         /// <inheritdoc/>
         protected override IList<string> SetCellContents(string name, string text)
         {
+            name = Normalize(name);
             CheckValidCellName(name);
             ///setting cell contents may overwrite old data, so get rid of any old data that may exist
             cells.Remove(name);
@@ -112,6 +114,7 @@ namespace SS
         /// <inheritdoc/>
         protected override IList<string> SetCellContents(string name, Formula formula)
         {
+            name = Normalize(name);
             CheckValidCellName(name);
             ///making sure we are not adding a circular dependency. If we are, set
             ///depGraph back to the way it was before. This is the purpose of oldDependees
@@ -138,6 +141,7 @@ namespace SS
         /// <inheritdoc/>
         protected override IEnumerable<string> GetDirectDependents(string name)
         {
+            name = Normalize(name);
             return depGraph.GetDependents(name);
         }
 
@@ -148,7 +152,7 @@ namespace SS
         /// <exception cref="InvalidNameException">if the name does not match the pattern</exception>
         private void CheckValidCellName(string name)
         {
-            if (!Regex.IsMatch(name, @"^[a-zA-Z_]+\d*$") || name == null)
+            if (!Regex.IsMatch(name, @"^[a-zA-Z]+\d+$") || name == null)
             {
                 throw new InvalidNameException();
             }
@@ -156,6 +160,7 @@ namespace SS
 
         public override object GetCellValue(string name)
         {
+            name = Normalize(name);
             return cells[name].value;
         }
 
@@ -168,6 +173,7 @@ namespace SS
         /// <exception cref="ArgumentException">thrown if value is not a double</exception>
         private double GetCellValueLookup(string name)
         {
+            name = Normalize(name);
             object cellValue = GetCellValue(name);
             if (cellValue is double doub)
             {
@@ -188,6 +194,7 @@ namespace SS
         /// <returns>A list consisting of the cell name and all of its dependents.</returns>
         public override IList<string> SetContentsOfCell(string name, string content)
         {
+            name = Normalize(name);
             Changed = true;
             List<string> cellsToRecalculate = new();
             if (Double.TryParse(content, out double resultDoub))
@@ -196,7 +203,7 @@ namespace SS
             }
             else if (content.StartsWith("="))
             {
-                cellsToRecalculate = SetCellContents(name, new Formula(content)).ToList();
+                cellsToRecalculate = SetCellContents(name, new Formula(content[1..])).ToList(); ///educative.io for substring info
             }
             else
             {
@@ -215,12 +222,46 @@ namespace SS
 
         public override string GetSavedVersion(string filename)
         {
+            string versionstr = "";
             using(XmlReader reader = XmlReader.Create(filename))
             {
                 while (reader.Read())
                 {
+                    string cellName = "";
+                    string cellContents = "";
+                    if (reader.IsStartElement()) 
+                    {
+                        switch(reader.Name)
+                        {
+                            case "Spreadsheet":
+                                versionstr = reader["version"];
+                                if (versionstr == null)
+                                {
+                                    throw new SpreadsheetReadWriteException("version not found");
+                                }
+                                break;
 
+                            case "cells":
+                                break;
+
+                            case "cell":
+                                break;
+
+                            case "name":
+                                reader.Read();
+                                cellName = reader.Value;
+                                break;
+
+                            case "contents":
+                                reader.Read();
+                                cellContents = reader.Value;
+                                SetContentsOfCell(cellName, cellContents);
+                                break;
+                        }
+                        
+                    }
                 }
+                return versionstr;
             }
         }
 
@@ -246,11 +287,6 @@ namespace SS
                 writer.WriteEndDocument();
             }
             Changed = false;
-        }
-
-        private bool isValidVariable(string variable)
-        {
-            return (Regex.IsMatch(variable, @"^[a-zA-Z]+\d+$") && IsValid(variable));
         }
 
         /// <summary>
@@ -287,7 +323,6 @@ namespace SS
                 writer.WriteStartElement("cell");
                 writer.WriteElementString("name", this.name);
                 writer.WriteElementString("contents", this.contents.ToString());
-                writer.WriteElementString("value", this.value.ToString());
                 writer.WriteEndElement();
             }
         }

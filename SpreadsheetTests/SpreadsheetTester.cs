@@ -1,7 +1,7 @@
 /// <summary>
 /// Author:    Lindsey Peterson
 /// Partner:   None
-/// Date:      2/9/2023
+/// Date:      2/18/2023
 /// Course:    CS 3500, University of Utah, School of Computing
 /// Copyright: CS 3500 and Lindsey Peterson - This work may not 
 ///            be copied for use in Academic Coursework.
@@ -92,9 +92,9 @@ namespace SpreadsheetTests
         public void TestErrorCircularDependency()
         {
             Spreadsheet ss = new();
-            ss.SetContentsOfCell("x", "=e");
-            ss.SetContentsOfCell("e", "=u");
-            ss.SetContentsOfCell("u", "=x");
+            ss.SetContentsOfCell("x2", "=e2");
+            ss.SetContentsOfCell("e2", "=u2");
+            ss.SetContentsOfCell("u2", "=x2");
         }
 
         [TestMethod]
@@ -124,14 +124,6 @@ namespace SpreadsheetTests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
-        public void TestSetCellContentsNullFormula()
-        {
-            Spreadsheet ss = new();
-            ss.SetContentsOfCell("f4", "");
-        }
-
-        [TestMethod]
         [ExpectedException(typeof(InvalidNameException))]
         public void TestSetCellContentsBadName()
         {
@@ -145,6 +137,14 @@ namespace SpreadsheetTests
         {
             Spreadsheet ss = new();
             ss.GetCellContents("4");
+        }
+
+        [TestMethod]
+        public void FirstTestSave()
+        {
+            Spreadsheet ss = new();
+            ss.SetContentsOfCell("A4", "yikes");
+            ss.Save("testingFirstSave.xml");
         }
     }
 }
