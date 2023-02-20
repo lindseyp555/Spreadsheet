@@ -3,7 +3,7 @@ Partner: None
 Course: CS 3500, University of Utah, School of Computing
 Github ID: lindseyp555
 Repo: https://github.com/uofu-cs3500-spring23/spreadsheet-lindseyp555
-Date: 9-2-2023
+Date: 19-2-2023
 Project: Spreadsheet Tester
 Copyright: CS 3500 and Lindsey Peterson. This work may not be copied for use in Academic Coursework.
 

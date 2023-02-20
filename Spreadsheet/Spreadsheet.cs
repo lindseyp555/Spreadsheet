@@ -1,7 +1,7 @@
 ﻿/// <summary>
 /// Author:    Lindsey Peterson
 /// Partner:   None
-/// Date:      2/13/2023
+/// Date:      2/19/2023
 /// Course:    CS 3500, University of Utah, School of Computing
 /// Copyright: CS 3500 and Lindsey Peterson - This work may not 
 ///            be copied for use in Academic Coursework.
@@ -33,7 +33,10 @@ namespace SS
 {
 
     /// <summary>
-    /// A class designed to hold data in a spreadsheet.
+    /// A class designed to hold data in a spreadsheet. Each cell has a name, contents, and a value.
+    /// The contents can either be a string, a double, or a formula. This class implements a dependency graph
+    /// to keep track of formulas and the dependencies that may be in the formulas.
+    /// This class can also save a spreadsheet to an XML file or make a new spreadsheet with an existing XML file.
     /// </summary>
     public class Spreadsheet : AbstractSpreadsheet
     {
@@ -76,45 +79,72 @@ namespace SS
             }
             else
             {
-                string versionstr = "";
-                string cellName = "";
-                string cellContents = "";
-                using (XmlReader reader = XmlReader.Create(filepath))
+                try ///open the xml file and parse over the tokens to make cells in our new spreadsheet. 
                 {
-                    while (reader.Read()) ///used forStudents repo on github for help doing this
+                    ///when we find a version, cell name, or cell contents, we will replace these empty strings
+                    ///with the appropriate values. Then, we will make a new cell with these values.
+                    string versionstr = "";
+                    string cellName = "";
+                    string cellContents = "";
+                    string prevCase = ""; ///this variable is meant to enforce proper ordering of elements in an XML file.
+                    using (XmlReader reader = XmlReader.Create(filepath))
                     {
-                        if (reader.IsStartElement())
+                        while (reader.Read()) ///used forStudents repo on github for help doing this
                         {
-                            switch (reader.Name)
+                            if (reader.IsStartElement())
                             {
-                                case "Spreadsheet":
-                                    versionstr = reader["version"];
-                                    if (versionstr == null)
-                                    {
-                                        throw new SpreadsheetReadWriteException("version not found");
-                                    }
-                                    break;
+                                switch (reader.Name)
+                                {
+                                    case "Spreadsheet": ///Note: we already know the version is good since we checked earlier
+                                        prevCase = "Spreadsheet";
+                                        break;
 
-                                case "cells":
-                                    break;
+                                    case "cells":
+                                        prevCase = "cells";
+                                        break;
 
-                                case "cell":
-                                    break;
+                                    case "cell":
+                                        if (prevCase != "cells" && prevCase != "contents")
+                                            throw new SpreadsheetReadWriteException("tokens in file are in the wrong order");
+                                        prevCase = "cell";
+                                        break;
 
-                                case "name":
-                                    reader.Read();
-                                    cellName = reader.Value;
-                                    break;
+                                    case "name":
+                                        reader.Read();
+                                        if (prevCase != "cell")
+                                            throw new SpreadsheetReadWriteException("tokens in file are in the wrong order");
+                                        cellName = reader.Value;
+                                        try
+                                        {
+                                            CheckValidCellName(cellName);
+                                        }
+                                        catch
+                                        {
+                                            throw new SpreadsheetReadWriteException("invalid cell name in file");
+                                        }
+                                        prevCase = "name";
+                                        break;
 
-                                case "contents":
-                                    reader.Read();
-                                    cellContents = reader.Value;
-                                    SetContentsOfCell(cellName, cellContents);
-                                    break;
+                                    case "contents":
+                                        reader.Read();
+                                        if (prevCase != "name")
+                                            throw new SpreadsheetReadWriteException("tokens in file are in the wrong order");
+                                        cellContents = reader.Value;
+                                        SetContentsOfCell(cellName, cellContents);
+                                        prevCase = "contents";
+                                        break;
+
+                                    throw new SpreadsheetReadWriteException("unrecognized token in file");
+                                }
                             }
                         }
                     }
                 }
+                catch
+                {
+                    throw new SpreadsheetReadWriteException("something went wrong when trying to read the file");
+                }
+                
             }
             Changed = false;
         }
@@ -122,6 +152,7 @@ namespace SS
         ///<inheritdoc/>
         public override object GetCellContents(string name)
         {
+            name = Normalize(name);
             CheckValidCellName(name);
             if (!cells.ContainsKey(name))
             {
@@ -139,8 +170,6 @@ namespace SS
         /// <inheritdoc/>
         protected override IList<string> SetCellContents(string name, double number)
         {
-            name = Normalize(name);
-            CheckValidCellName(name);
             ///get rid of any old data that may exist, then add the new data
             cells.Remove(name);
             nonEmptyCells.Add(name);
@@ -152,8 +181,6 @@ namespace SS
         /// <inheritdoc/>
         protected override IList<string> SetCellContents(string name, string text)
         {
-            name = Normalize(name);
-            CheckValidCellName(name);
             ///setting cell contents may overwrite old data, so get rid of any old data that may exist
             cells.Remove(name);
             if (text == "") ///setting contents does not automatically mean it is a nonempty cell, so checking for that
@@ -173,8 +200,6 @@ namespace SS
         /// <inheritdoc/>
         protected override IList<string> SetCellContents(string name, Formula formula)
         {
-            name = Normalize(name);
-            CheckValidCellName(name);
             ///making sure we are not adding a circular dependency. If we are, set
             ///depGraph back to the way it was before. This is the purpose of oldDependees
             ///and the try catch blocks.
@@ -221,6 +246,10 @@ namespace SS
         public override object GetCellValue(string name)
         {
             name = Normalize(name);
+            if (!cells.ContainsKey(name))
+            {
+                return "";
+            }
             return cells[name].value;
         }
 
@@ -255,7 +284,7 @@ namespace SS
         public override IList<string> SetContentsOfCell(string name, string content)
         {
             name = Normalize(name);
-            Changed = true;
+            CheckValidCellName(name);
             List<string> cellsToRecalculate = new();
             if (Double.TryParse(content, out double resultDoub))
             {
@@ -277,68 +306,89 @@ namespace SS
                     cells[cell].value = form.Evaluate(GetCellValueLookup); ///figure out lookup
                 }
             }
+            Changed = true;
             return cellsToRecalculate;
         }
 
         /// <inheritdoc/>
         public override string GetSavedVersion(string filename)
         {
-            string versionstr = "";
-            using (XmlReader reader = XmlReader.Create(filename))
+            try
             {
-                while (reader.Read())
+                string versionstr = "";
+                using (XmlReader reader = XmlReader.Create(filename))
                 {
-                    if (reader.IsStartElement()) 
+                    while (reader.Read())
                     {
-                        switch (reader.Name)
+                        if (reader.IsStartElement())
                         {
-                            case "Spreadsheet":
-                                versionstr = reader["version"];
-                                if (versionstr == null)
-                                {
-                                    throw new SpreadsheetReadWriteException("version not found");
-                                }
-                                break;
+                            switch (reader.Name)
+                            {
+                                case "Spreadsheet":
+                                    versionstr = reader["version"];
+                                    if (versionstr == null || versionstr == "")
+                                    {
+                                        throw new SpreadsheetReadWriteException("version not found");
+                                    }
+                                    break;
+                            }
                         }
                     }
+                    return versionstr;
                 }
-                return versionstr;
             }
+            catch
+            {
+                throw new SpreadsheetReadWriteException("something went wrong when trying to get the version");
+            }
+            
         }
 
         /// <inheritdoc/>
         public override void Save(string filename) ///csharp.net-tutorials.com for help using XmlWriter class
         {
-            XmlWriterSettings settings = new();
-            settings.Indent = true;
-            settings.IndentChars = "   ";
-
-            using(XmlWriter writer = XmlWriter.Create(filename))
+            try
             {
-                writer.WriteStartDocument();
-                writer.WriteStartElement("Spreadsheet");
-                writer.WriteAttributeString("version", Version);
-
-                writer.WriteStartElement("cells");
-                foreach (string cellName in nonEmptyCells)
+                XmlWriterSettings settings = new();
+                settings.Indent = true;
+                settings.IndentChars = "   ";
+                using (XmlWriter writer = XmlWriter.Create(filename))
                 {
-                    cells[cellName].WriteXml(writer);
+                    writer.WriteStartDocument();
+                    writer.WriteStartElement("Spreadsheet");
+                    writer.WriteAttributeString("version", Version);
+
+                    writer.WriteStartElement("cells");
+                    foreach (string cellName in nonEmptyCells)
+                    {
+                        cells[cellName].WriteXml(writer);
+                    }
+                    writer.WriteEndElement();
+                    writer.WriteEndElement();
+                    writer.WriteEndDocument();
                 }
-                writer.WriteEndElement();
-                writer.WriteEndElement();
-                writer.WriteEndDocument();
+            }
+            catch
+            {
+                throw new SpreadsheetReadWriteException("something went wrong when trying to write xml");
             }
             Changed = false;
         }
 
         /// <summary>
-        /// An object that contains the name and the contents of a single cell in a spreadsheet.
+        /// An object that contains the name, contents, and value of a single cell in a spreadsheet.
         /// </summary>
         private class Cell
         {
             public string name;
             public object contents;
             public object value;
+
+            /// <summary>
+            /// A constructor to make a new cell with string type contents
+            /// </summary>
+            /// <param name="name">the name of the cell</param>
+            /// <param name="contents">the contents of the cell</param>
             public Cell(string name, string contents)
             {
                 this.name = name;
@@ -346,6 +396,11 @@ namespace SS
                 this.value = contents;
             }
 
+            /// <summary>
+            /// A constructor for a cell with double type contents
+            /// </summary>
+            /// <param name="name">The name of the cell</param>
+            /// <param name="contents">the contents of the cell</param>
             public Cell(string name, double contents)
             {
                 this.name = name;
@@ -353,6 +408,11 @@ namespace SS
                 this.value = contents;
             }
 
+            /// <summary>
+            /// A constructor for a cell with formula type contents
+            /// </summary>
+            /// <param name="name">The name of the cell</param>
+            /// <param name="contents">the contents of the cell</param>
             public Cell(string name, Formula contents)
             {
                 this.name = name;
@@ -360,6 +420,10 @@ namespace SS
                 value = contents.ToString();
             }
 
+            /// <summary>
+            /// A method for writing a cell in xml format.
+            /// </summary>
+            /// <param name="writer">An xml writer</param>
             public void WriteXml(XmlWriter writer)
             {
                 writer.WriteStartElement("cell");
