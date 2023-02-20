@@ -145,6 +145,38 @@ namespace SpreadsheetTests
             Spreadsheet ss = new();
             ss.SetContentsOfCell("A4", "yikes");
             ss.Save("testingFirstSave.xml");
+            Assert.AreEqual(ss.GetSavedVersion("testingFirstSave.xml"), "default");
+            Spreadsheet ss2 = new("testingFirstSave.xml", s => true, s => s, "default");
+            Assert.AreEqual(ss2.GetCellContents("A4"), "yikes");
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(SpreadsheetReadWriteException))]
+        public void TestWrongVersionConstructor4Params()
+        {
+            Spreadsheet ss = new();
+            Spreadsheet ss2 = new("testingFirstSave.xml", s => true, s => s, "wrongVersion");
+        }
+
+        [TestMethod]
+        public void StressTest1()
+        {
+            Spreadsheet ss = new();
+            ss.SetContentsOfCell("A4", "=5+5");
+            Assert.AreEqual(10.0, ss.GetCellValue("A4"));
+            Assert.IsTrue(ss.Changed);
+            ss.Save("secondFileTest.xml");
+            Assert.IsFalse(ss.Changed);
+            ss.SetContentsOfCell("E5", "78");
+            ss.SetContentsOfCell("R8", "=E5+2");
+            Assert.IsTrue(ss.Changed);
+            Assert.AreEqual(ss.GetCellValue("R8"), 80.0);
+            ss.Save("secondFileTest.xml");
+            Assert.IsFalse(ss.Changed);
+
+            Spreadsheet ss2 = new("secondFileTest.xml", s => true, s => s, "default");
+            Assert.AreEqual(ss2.GetCellValue("R8"), 80.0);
+            Assert.AreEqual(ss.GetCellContents("R8"), new Formula("E5 + 2"));
         }
     }
 }

@@ -45,19 +45,78 @@ namespace SS
 
         /// <summary>
         /// Creates a new spreadsheet with an empty dependency graph and empty cell dictionary.
+        /// Has default version, normalizer, and isValid Func.
         /// </summary>
         public Spreadsheet() : base(s => true, s => s, "default")
         {
+            Changed = false;
         }
             
+        /// <summary>
+        /// Creates a new spreadsheet with version, isValid and Normalize funcs specified by the user. 
+        /// </summary>
         public Spreadsheet(Func<string, bool> isValid, Func<string, string> normalize, string version) :
             base(isValid, normalize, version)
         {
+            Changed = false;
         }
 
+        /// <summary>
+        /// Creates a new spreadsheet by opening an existing file, whose name is specified by the user.
+        /// User can input isValid and Normalize funcs as well as the version. Throws an exception if the
+        /// version in the Xml file is not the same as the inputted version
+        /// </summary>
+        /// <exception cref="SpreadsheetReadWriteException"></exception>
         public Spreadsheet(string filepath, Func<string, bool> isValid, Func<string, string> normalize, string version) :
             base(isValid, normalize, version)
         {
+            if (!(GetSavedVersion(filepath) == version))
+            {
+                throw new SpreadsheetReadWriteException("incorrect version");
+            }
+            else
+            {
+                string versionstr = "";
+                string cellName = "";
+                string cellContents = "";
+                using (XmlReader reader = XmlReader.Create(filepath))
+                {
+                    while (reader.Read()) ///used forStudents repo on github for help doing this
+                    {
+                        if (reader.IsStartElement())
+                        {
+                            switch (reader.Name)
+                            {
+                                case "Spreadsheet":
+                                    versionstr = reader["version"];
+                                    if (versionstr == null)
+                                    {
+                                        throw new SpreadsheetReadWriteException("version not found");
+                                    }
+                                    break;
+
+                                case "cells":
+                                    break;
+
+                                case "cell":
+                                    break;
+
+                                case "name":
+                                    reader.Read();
+                                    cellName = reader.Value;
+                                    break;
+
+                                case "contents":
+                                    reader.Read();
+                                    cellContents = reader.Value;
+                                    SetContentsOfCell(cellName, cellContents);
+                                    break;
+                            }
+                        }
+                    }
+                }
+            }
+            Changed = false;
         }
 
         ///<inheritdoc/>
@@ -158,6 +217,7 @@ namespace SS
             }
         }
 
+        /// <inheritdoc/>
         public override object GetCellValue(string name)
         {
             name = Normalize(name);
@@ -220,18 +280,17 @@ namespace SS
             return cellsToRecalculate;
         }
 
+        /// <inheritdoc/>
         public override string GetSavedVersion(string filename)
         {
             string versionstr = "";
-            using(XmlReader reader = XmlReader.Create(filename))
+            using (XmlReader reader = XmlReader.Create(filename))
             {
                 while (reader.Read())
                 {
-                    string cellName = "";
-                    string cellContents = "";
                     if (reader.IsStartElement()) 
                     {
-                        switch(reader.Name)
+                        switch (reader.Name)
                         {
                             case "Spreadsheet":
                                 versionstr = reader["version"];
@@ -240,31 +299,14 @@ namespace SS
                                     throw new SpreadsheetReadWriteException("version not found");
                                 }
                                 break;
-
-                            case "cells":
-                                break;
-
-                            case "cell":
-                                break;
-
-                            case "name":
-                                reader.Read();
-                                cellName = reader.Value;
-                                break;
-
-                            case "contents":
-                                reader.Read();
-                                cellContents = reader.Value;
-                                SetContentsOfCell(cellName, cellContents);
-                                break;
                         }
-                        
                     }
                 }
                 return versionstr;
             }
         }
 
+        /// <inheritdoc/>
         public override void Save(string filename) ///csharp.net-tutorials.com for help using XmlWriter class
         {
             XmlWriterSettings settings = new();
@@ -322,7 +364,14 @@ namespace SS
             {
                 writer.WriteStartElement("cell");
                 writer.WriteElementString("name", this.name);
-                writer.WriteElementString("contents", this.contents.ToString());
+                if (contents is Formula)
+                {
+                    writer.WriteElementString("contents", "=" + this.contents.ToString());
+                }
+                else
+                {
+                    writer.WriteElementString("contents", this.contents.ToString());
+                }
                 writer.WriteEndElement();
             }
         }
