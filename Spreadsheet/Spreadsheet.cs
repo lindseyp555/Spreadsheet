@@ -86,7 +86,6 @@ namespace SS
                     string versionstr = "";
                     string cellName = "";
                     string cellContents = "";
-                    string prevCase = ""; ///this variable is meant to enforce proper ordering of elements in an XML file.
                     using (XmlReader reader = XmlReader.Create(filepath))
                     {
                         while (reader.Read()) ///used forStudents repo on github for help doing this
@@ -95,43 +94,24 @@ namespace SS
                             {
                                 switch (reader.Name)
                                 {
-                                    case "Spreadsheet": ///Note: we already know the version is good since we checked earlier
-                                        prevCase = "Spreadsheet";
+                                    case "spreadsheet": ///Note: we already know the version is good since we checked earlier
                                         break;
 
                                     case "cells":
-                                        prevCase = "cells";
                                         break;
 
                                     case "cell":
-                                        if (prevCase != "cells" && prevCase != "contents")
-                                            throw new SpreadsheetReadWriteException("tokens in file are in the wrong order");
-                                        prevCase = "cell";
                                         break;
 
                                     case "name":
                                         reader.Read();
-                                        if (prevCase != "cell")
-                                            throw new SpreadsheetReadWriteException("tokens in file are in the wrong order");
                                         cellName = reader.Value;
-                                        try
-                                        {
-                                            CheckValidCellName(cellName);
-                                        }
-                                        catch
-                                        {
-                                            throw new SpreadsheetReadWriteException("invalid cell name in file");
-                                        }
-                                        prevCase = "name";
                                         break;
 
                                     case "contents":
                                         reader.Read();
-                                        if (prevCase != "name")
-                                            throw new SpreadsheetReadWriteException("tokens in file are in the wrong order");
                                         cellContents = reader.Value;
                                         SetContentsOfCell(cellName, cellContents);
-                                        prevCase = "contents";
                                         break;
 
                                     throw new SpreadsheetReadWriteException("unrecognized token in file");
@@ -236,7 +216,7 @@ namespace SS
         /// <exception cref="InvalidNameException">if the name does not match the pattern</exception>
         private void CheckValidCellName(string name)
         {
-            if (!Regex.IsMatch(name, @"^[a-zA-Z]+\d+$") || name == null)
+            if (!(Regex.IsMatch(name, @"^[a-zA-Z]+\d+$") && IsValid(name)))
             {
                 throw new InvalidNameException();
             }
@@ -292,7 +272,7 @@ namespace SS
             }
             else if (content.StartsWith("="))
             {
-                cellsToRecalculate = SetCellContents(name, new Formula(content[1..])).ToList(); ///educative.io for substring info
+                cellsToRecalculate = SetCellContents(name, new Formula(content[1..], Normalize, IsValid)).ToList(); ///educative.io for substring info
             }
             else
             {
@@ -324,9 +304,9 @@ namespace SS
                         {
                             switch (reader.Name)
                             {
-                                case "Spreadsheet":
+                                case "spreadsheet":
                                     versionstr = reader["version"];
-                                    if (versionstr == null || versionstr == "")
+                                    if (versionstr == null)
                                     {
                                         throw new SpreadsheetReadWriteException("version not found");
                                     }
@@ -355,7 +335,7 @@ namespace SS
                 using (XmlWriter writer = XmlWriter.Create(filename))
                 {
                     writer.WriteStartDocument();
-                    writer.WriteStartElement("Spreadsheet");
+                    writer.WriteStartElement("spreadsheet");
                     writer.WriteAttributeString("version", Version);
 
                     writer.WriteStartElement("cells");

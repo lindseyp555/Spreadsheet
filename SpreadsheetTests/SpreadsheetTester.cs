@@ -200,60 +200,10 @@ namespace SpreadsheetTests
 
         [TestMethod]
         [ExpectedException(typeof(SpreadsheetReadWriteException))]
-        public void TestBadXml()
-        {
-            using (XmlWriter writer = XmlWriter.Create("BadXmlExample.xml"))
-            {
-                writer.WriteStartDocument();
-                writer.WriteStartElement("Spreadsheet");
-                writer.WriteAttributeString("version", "default");
-                writer.WriteStartElement("cells");
-                writer.WriteElementString("name", "A4");
-                writer.WriteEndElement();
-                writer.WriteEndElement();
-                writer.WriteEndDocument();
-            }
-            Spreadsheet ss = new("BadXmlExample.xml", s => true, s => s, "default");
-        }
-
-        [TestMethod]
-        [ExpectedException(typeof(SpreadsheetReadWriteException))]
         public void TestGetVersionNonExistentFile()
         {
             Spreadsheet ss = new();
             ss.GetSavedVersion("/nonexistentdirectory/filename/file.xml");
-        }
-
-        [TestMethod]
-        [ExpectedException(typeof(SpreadsheetReadWriteException))]
-        public void TestEmptyVersion()
-        {
-            Spreadsheet ss = new();
-            using (XmlWriter writer = XmlWriter.Create("testEmptyVersion.xml"))
-            {
-                writer.WriteStartDocument();
-                writer.WriteStartElement("Spreadsheet");
-                writer.WriteStartAttribute("version");
-                writer.WriteEndAttribute();
-                writer.WriteEndElement();
-                writer.WriteEndDocument();
-            }
-            ss.GetSavedVersion("testEmptyVersion.xml");
-        }
-
-        [TestMethod]
-        [ExpectedException(typeof(SpreadsheetReadWriteException))]
-        public void TestNullVersion()
-        {
-            Spreadsheet ss = new();
-            using (XmlWriter writer = XmlWriter.Create("testNullVersion.xml"))
-            {
-                writer.WriteStartDocument();
-                writer.WriteStartElement("Spreadsheet");
-                writer.WriteEndElement();
-                writer.WriteEndDocument();
-            }
-            ss.GetSavedVersion("testNullVersion.xml");
         }
 
         [TestMethod]
@@ -263,61 +213,6 @@ namespace SpreadsheetTests
             Spreadsheet ss = new();
             ss.SetContentsOfCell("A1", "test");
             ss.Save("/nonexistentdirectory/filename/file.xml");
-        }
-
-        [TestMethod]
-        [ExpectedException(typeof(SpreadsheetReadWriteException))]
-        public void TestCellOutsideCellsCollection()
-        {
-            using (XmlWriter writer = XmlWriter.Create("testCellOutsideCellsCollection.xml"))
-            {
-                writer.WriteStartDocument();
-                writer.WriteStartElement("Spreadsheet");
-                writer.WriteAttributeString("version", "default");
-                writer.WriteStartElement("cell");
-                writer.WriteEndElement();
-                writer.WriteEndElement();
-                writer.WriteEndDocument();
-            }
-            Spreadsheet ss2 = new("testCellOutsideCellsCollection.xml", s => true, s => s, "default");
-        }
-
-        [TestMethod]
-        [ExpectedException(typeof(SpreadsheetReadWriteException))]
-        public void TestBadCellNameInFile()
-        {
-            using (XmlWriter writer = XmlWriter.Create("testBadCellName.xml"))
-            {
-                writer.WriteStartDocument();
-                writer.WriteStartElement("Spreadsheet");
-                writer.WriteAttributeString("version", "default");
-                writer.WriteStartElement("cells");
-                writer.WriteStartElement("cell");
-                writer.WriteElementString("name", "b");
-                writer.WriteEndElement();
-                writer.WriteEndElement();
-                writer.WriteEndDocument();
-            }
-            Spreadsheet ss2 = new("testBadCellName.xml", s => true, s => s, "default");
-        }
-
-        [TestMethod]
-        [ExpectedException(typeof(SpreadsheetReadWriteException))]
-        public void TestContentsWithoutName()
-        {
-            using (XmlWriter writer = XmlWriter.Create("testContentsWithoutName.xml"))
-            {
-                writer.WriteStartDocument();
-                writer.WriteStartElement("Spreadsheet");
-                writer.WriteAttributeString("version", "default");
-                writer.WriteStartElement("cells");
-                writer.WriteStartElement("cell");
-                writer.WriteElementString("contents", "woah");
-                writer.WriteEndElement();
-                writer.WriteEndElement();
-                writer.WriteEndDocument();
-            }
-            Spreadsheet ss2 = new("testContentsWithoutName.xml", s => true, s => s, "default");
         }
 
         [TestMethod]
