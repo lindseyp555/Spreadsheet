@@ -30,6 +30,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Spreadsheet", "Spreadsheet\
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpreadsheetTests", "SpreadsheetTests\SpreadsheetTests.csproj", "{5B964F42-9631-4F04-9909-7CC0F0E3A6AD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GUI", "GUI\GUI.csproj", "{6B0D1952-4360-4031-80EA-C300F2C022A2}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -72,6 +74,12 @@ Global
 		{5B964F42-9631-4F04-9909-7CC0F0E3A6AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5B964F42-9631-4F04-9909-7CC0F0E3A6AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5B964F42-9631-4F04-9909-7CC0F0E3A6AD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B0D1952-4360-4031-80EA-C300F2C022A2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B0D1952-4360-4031-80EA-C300F2C022A2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B0D1952-4360-4031-80EA-C300F2C022A2}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{6B0D1952-4360-4031-80EA-C300F2C022A2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B0D1952-4360-4031-80EA-C300F2C022A2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B0D1952-4360-4031-80EA-C300F2C022A2}.Release|Any CPU.Deploy.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
