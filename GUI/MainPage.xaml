@@ -2,6 +2,13 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="GUI.MainPage">
+    
+    <ContentPage.MenuBarItems>
+        <MenuBarItem Text="File">
+            <MenuFlyoutItem Text="New" Clicked="FileMenuNew" />
+            <MenuFlyoutItem Text="Open" Clicked="FileMenuOpenAsync" />
+        </MenuBarItem>
+    </ContentPage.MenuBarItems>
 
     <ScrollView>
         <VerticalStackLayout x:Name="Entire">
@@ -12,7 +19,7 @@
                 HeightRequest="40">
                 <HorizontalStackLayout>
                     <Label x:Name="selectedCell"
-                           Text="stuff"
+                           Text=""
                            WidthRequest="100"/>
                     <Entry
                         x:Name="SelectedCellEntry"
@@ -36,7 +43,7 @@
                     <VerticalStackLayout x:Name="LeftLabels"  
                                          BackgroundColor="LightBlue">
                     </VerticalStackLayout>
-                    <VerticalStackLayout x:Name="Grid"        
+                    <VerticalStackLayout x:Name="Grid"
                                          BackgroundColor="LightGoldenrodYellow">
                     </VerticalStackLayout>
                 </HorizontalStackLayout>

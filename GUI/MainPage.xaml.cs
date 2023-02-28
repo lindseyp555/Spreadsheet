@@ -1,4 +1,6 @@
-﻿using System.Diagnostics;
+﻿using PdfKit;
+using SS;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 
 namespace GUI
@@ -7,6 +9,9 @@ namespace GUI
     {
         private readonly char[] columns = "ABCDEF".ToArray();
         private readonly int rows = 10;
+        private Spreadsheet sheet = new();
+
+        private delegate void Clear();
 
         public MainPage()
         {
@@ -14,6 +19,27 @@ namespace GUI
             InitializeGrid();
         }
 
+        /// <summary>
+        /// Creates a new, empty spreadsheet in place of the one that was open before.
+        /// </summary>
+        private void FileMenuNew(object sender, EventArgs e)
+        {
+            Grid.Clear();
+            TopLabels.Clear();
+            InitializeGrid();
+        }
+
+        /// <summary>
+        /// Opens a new spreadsheet from a saved file on top of the one that was there before.
+        /// </summary>
+        private void FileMenuOpenAsync(object sender, EventArgs e)
+        {
+            
+        }
+
+        /// <summary>
+        /// Creates an empty spreadsheet grid.
+        /// </summary>
         public void InitializeGrid()
         {
             TopLabels.Add(
@@ -75,13 +101,11 @@ namespace GUI
                     {
                         Text = $"",
                         WidthRequest = 75,
-                        StyleId = $""
+                        StyleId = $"{label}{row}"
                     };
-
-                    /*cells.Add(entry.StyleId, entry);
+                    /*cells.Add(entry.StyleId, entry.Text);
                     entry.Completed += CellChangedValue;
-                    entry.Focused += CellFocused;
-*/
+                    entry.Focused += CellFocused;*/
                     horiz.Add(entry);
                 }
 
