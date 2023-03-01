@@ -28,7 +28,7 @@ namespace GUI
         private void CellChangedValue(object sender, EventArgs e)
         {
             Unfocus();
-            onChange('A', Convert.ToInt32(this.StyleId));
+            onChange('A', 1);
         }
     }
 }

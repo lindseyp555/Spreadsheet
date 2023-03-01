@@ -19,11 +19,9 @@
                 HeightRequest="40">
                 <HorizontalStackLayout>
                     <Label x:Name="selectedCell"
-                           Text=""
                            WidthRequest="100"/>
                     <Entry
-                        x:Name="SelectedCellEntry"
-                        Text="selectedCell.Text"
+                        x:Name="selectedCellEntry"
                         WidthRequest="200" />
                 </HorizontalStackLayout>
             </Border>
