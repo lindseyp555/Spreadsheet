@@ -27,7 +27,6 @@ namespace GUI
 
         private void CellChangedValue(object sender, EventArgs e)
         {
-            Unfocus();
             onChange('A', 1);
         }
     }

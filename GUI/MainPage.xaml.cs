@@ -8,10 +8,10 @@ namespace GUI
 {
     public partial class MainPage : ContentPage
     {
-        private readonly char[] columns = "AB".ToArray();
-        private readonly int rows = 2;
+        private readonly char[] columns = "ABCDEFGHIJ".ToArray();
+        private readonly int rows = 15;
         private Spreadsheet sheet = new();
-        private CellEntry[,] cells = new CellEntry[2, 2];
+        private CellEntry[,] cells = new CellEntry[10, 15];
 
         private delegate void Clear();
 
@@ -20,10 +20,13 @@ namespace GUI
         public MainPage()
         {
             InitializeComponent();
-            cells[0, 0] = new CellEntry('A', 1, handleCellChanged);
-            cells[1, 0] = new CellEntry('A', 2, handleCellChanged);
-            cells[0, 1] = new CellEntry('B', 1, handleCellChanged);
-            cells[1, 1] = new CellEntry('B', 2, handleCellChanged);
+            for (int i = 0; i < columns.Length; i++)
+            {
+                for (int j = 0; j < rows; j++)
+                {
+                    cells[i, j] = new CellEntry(columns[i], j + 1, handleCellChanged);
+                }
+            }
             InitializeGrid();
             cells[0, 0].Focus();
         }
@@ -50,7 +53,7 @@ namespace GUI
         {
             if (row < 99)
             {
-                cells[0, 0].Focus();
+                cells[column, row+1].Focus();
             }
         }
 
@@ -120,11 +123,8 @@ namespace GUI
                         WidthRequest = 75,
                         StyleId = $"{label}{row}"
                     };
-                    sheet.SetContentsOfCell(entry.StyleId, entry.Text);
-                    /*cells.Add(entry.StyleId, entry.Text);
 
-                    entry.Completed += CellChangedValue;
-                    entry.Focused += CellFocused;*/
+                    sheet.SetContentsOfCell(entry.StyleId, entry.Text);
                     horiz.Add(entry);
                 }
 
