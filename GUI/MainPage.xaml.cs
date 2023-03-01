@@ -1,7 +1,7 @@
-﻿using PdfKit;
-using SS;
+﻿using SS;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace GUI
 {
@@ -10,12 +10,22 @@ namespace GUI
         private readonly char[] columns = "ABCDEF".ToArray();
         private readonly int rows = 10;
         private Spreadsheet sheet = new();
+        private CellEntry[,] cells = new CellEntry[99, 26];
 
         private delegate void Clear();
+
+        public delegate void ActionOnCompleted(char column, int row);
 
         public MainPage()
         {
             InitializeComponent();
+            for (int i = 0; i < columns.Length; i++)
+            {
+                for (int j = 1; j < rows; j++)
+                {
+                    cells[i, j] = new CellEntry(columns[i], j, handleCellChanged);
+                }
+            }
             InitializeGrid();
         }
 
@@ -35,6 +45,14 @@ namespace GUI
         private void FileMenuOpenAsync(object sender, EventArgs e)
         {
             
+        }
+
+        void handleCellChanged(char column, int row)
+        {
+            if (row < 99)
+            {
+                cells[column, row + 1].Focus();
+            }
         }
 
         /// <summary>
@@ -97,13 +115,15 @@ namespace GUI
 
                 foreach (var label in columns)
                 {
-                    var entry = new Entry
+                    var entry = new CellEntry(label, row, handleCellChanged)
                     {
                         Text = $"",
                         WidthRequest = 75,
                         StyleId = $"{label}{row}"
                     };
+                    sheet.SetContentsOfCell(entry.StyleId, entry.Text);
                     /*cells.Add(entry.StyleId, entry.Text);
+
                     entry.Completed += CellChangedValue;
                     entry.Focused += CellFocused;*/
                     horiz.Add(entry);

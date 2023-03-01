@@ -23,7 +23,7 @@
                            WidthRequest="100"/>
                     <Entry
                         x:Name="SelectedCellEntry"
-                        Text=""
+                        Text="selectedCell.Text"
                         WidthRequest="200" />
                 </HorizontalStackLayout>
             </Border>
