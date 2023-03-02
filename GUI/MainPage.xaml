@@ -22,7 +22,6 @@
                            WidthRequest="100"/>
                     <Entry
                         x:Name="selectedCellEntry"
-                        Completed="handleCellChanged"
                         WidthRequest="200" />
                 </HorizontalStackLayout>
             </Border>

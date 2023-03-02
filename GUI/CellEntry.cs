@@ -25,12 +25,12 @@ namespace GUI
 
         private void CellChangedValue(object sender, EventArgs e)
         {
-            onChange(this.StyleId[0], int.Parse(this.StyleId[1..]));
+            onChange(this.StyleId[0], int.Parse(this.StyleId[1..]), this.Text);
         }
 
         private void CellFocused(object sender, EventArgs e)
         {
-            onFocus(this.StyleId[0], int.Parse(this.StyleId[1..]));
+            onFocus(this.StyleId[0], int.Parse(this.StyleId[1..]), this.Text);
         }
     }
 }

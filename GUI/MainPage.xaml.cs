@@ -11,26 +11,27 @@ namespace GUI
         private readonly char[] columns = "ABCDEFGHIJ".ToArray();
         private readonly int rows = 15;
         private Spreadsheet sheet = new();
-        private CellEntry[,] cells = new CellEntry[10, 15];
+        private Entry[,] cells = new Entry[10, 15];
+        private Dictionary<string, Entry> entries = new Dictionary<string, Entry>();
 
         private delegate void Clear();
 
-        public delegate void ActionOnCompleted(char column, int row);
+        public delegate void ActionOnCompleted(char column, int row, string contents);
 
-        public delegate void ActionOnFocused(char column, int row);
+        public delegate void ActionOnFocused(char column, int row, string contents);
 
         public MainPage()
         {
             InitializeComponent();
-            for (int i = 0; i < columns.Length; i++)
+            /*for (int i = 0; i < columns.Length; i++)
             {
                 for (int j = 0; j < rows; j++)
                 {
-                    cells[i, j] = new CellEntry(columns[i], j + 1, handleCellChanged, handleCellFocused);
+                    cells[i, j] = new Entry(columns[i], j + 1, handleCellChanged, handleCellFocused);
                 }
-            }
+            }*/
             InitializeGrid();
-            cells[0, 0].Focus();
+            //cells[0, 0].Focus();
         }
 
         /// <summary>
@@ -46,14 +47,34 @@ namespace GUI
         /// <summary>
         /// Opens a new spreadsheet from a saved file on top of the one that was there before.
         /// </summary>
-        private void FileMenuOpenAsync(object sender, EventArgs e)
+        private async void FileMenuOpenAsync(object sender, EventArgs e)
         {
-            
+            FileResult? file = await FilePicker.Default.PickAsync();
+            if (file != null)
+            {
+                string fileContents = File.ReadAllText(file.FullPath);
+                
+            }
+            else
+            {
+                throw new Exception(); //replace with the right thing later
+            }
         }
 
-        void handleCellChanged(char column, int row)
+        private void OnCompleted(object sender, EventArgs e)
         {
-            sheet.SetContentsOfCell(column.ToString() + row.ToString(), ); //access new entry?
+            // setcontents of cell using selectedCell.name and sender.text as params
+            // get return of that method, loop over it, index entry dic with those names and set each entries text to ss.getcellvalue(s)
+        }
+
+        private void OnFocus(object sender, EventArgs e)
+        {
+            Entry temp = (Entry)sender;
+
+            string name = temp.StyleId;
+
+            selectedCell.Text = name;
+            
         }
 
         private int ChangeColumnToNumber(char column)
@@ -67,10 +88,10 @@ namespace GUI
             return alphabet[column];
         }
 
-        void handleCellFocused(char column, int row)
+        void handleCellFocused(char column, int row, string contents)
         {
             selectedCell.Text = column + (row+1).ToString();
-            selectedCellEntry.Text = sheet.GetCellContents(column.ToString() + row.ToString()).ToString();
+            selectedCellEntry.Text = contents;
         }
 
         /// <summary>
@@ -133,18 +154,31 @@ namespace GUI
 
                 foreach (var label in columns)
                 {
-                    var entry = new CellEntry(label, row, handleCellChanged, handleCellFocused)
+                    var entry = new Entry
                     {
                         Text = $"",
                         WidthRequest = 75,
                         StyleId = $"{label}{row}"
                     };
 
-                    sheet.SetContentsOfCell(entry.StyleId, entry.Text);
-                    horiz.Add(entry);
+                    entry.Completed += OnCompleted;
+                    entry.Focused += OnFocus;
+
+                    entries.Add(entry.StyleId, entry);
+
+                    horiz.Add(new Border
+                    {
+                        Stroke = Color.FromRgb(0, 0, 0),
+                        StrokeThickness = 1,
+                        HeightRequest = 30,
+                        WidthRequest = 75,
+                        Content = entry
+                    });
+            //sheet.SetContentsOfCell(entry.StyleId, entry.Text);
+            
                 }
 
-                Grid.Children.Add(horiz);
+                Grid.Add(horiz);
             }
             ;
         }
