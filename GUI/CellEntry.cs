@@ -12,22 +12,25 @@ namespace GUI
 
         private ActionOnCompleted onChange;
 
-        public CellEntry(char column, int row, ActionOnCompleted changeAction) : base()
+        private ActionOnFocused onFocus;
+
+        public CellEntry(char column, int row, ActionOnCompleted changeAction, ActionOnFocused focus) : base()
         {
             this.StyleId = $"{column}{row}";
             this.Completed += CellChangedValue;
+            this.Focused += CellFocused;
             onChange = changeAction;
-        }
-
-        public void ClearAndUnfocus()
-        {
-            this.Unfocus();
-            this.Text = "";
+            onFocus = focus;
         }
 
         private void CellChangedValue(object sender, EventArgs e)
         {
-            onChange('A', 1);
+            onChange(this.StyleId[0], int.Parse(this.StyleId[1..]));
+        }
+
+        private void CellFocused(object sender, EventArgs e)
+        {
+            onFocus(this.StyleId[0], int.Parse(this.StyleId[1..]));
         }
     }
 }

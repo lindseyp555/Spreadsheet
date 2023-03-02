@@ -17,6 +17,8 @@ namespace GUI
 
         public delegate void ActionOnCompleted(char column, int row);
 
+        public delegate void ActionOnFocused(char column, int row);
+
         public MainPage()
         {
             InitializeComponent();
@@ -24,7 +26,7 @@ namespace GUI
             {
                 for (int j = 0; j < rows; j++)
                 {
-                    cells[i, j] = new CellEntry(columns[i], j + 1, handleCellChanged);
+                    cells[i, j] = new CellEntry(columns[i], j + 1, handleCellChanged, handleCellFocused);
                 }
             }
             InitializeGrid();
@@ -51,10 +53,24 @@ namespace GUI
 
         void handleCellChanged(char column, int row)
         {
-            if (row < 99)
+            sheet.SetContentsOfCell(column.ToString() + row.ToString(), ); //access new entry?
+        }
+
+        private int ChangeColumnToNumber(char column)
+        {
+            int i = 0;
+            Dictionary<char, int> alphabet = new();
+            foreach (var letter in columns)
             {
-                cells[column, row+1].Focus();
+                alphabet.Add(letter, i++);
             }
+            return alphabet[column];
+        }
+
+        void handleCellFocused(char column, int row)
+        {
+            selectedCell.Text = column + (row+1).ToString();
+            selectedCellEntry.Text = sheet.GetCellContents(column.ToString() + row.ToString()).ToString();
         }
 
         /// <summary>
@@ -117,7 +133,7 @@ namespace GUI
 
                 foreach (var label in columns)
                 {
-                    var entry = new CellEntry(label, row, handleCellChanged)
+                    var entry = new CellEntry(label, row, handleCellChanged, handleCellFocused)
                     {
                         Text = $"",
                         WidthRequest = 75,
