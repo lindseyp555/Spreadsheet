@@ -31,8 +31,8 @@ namespace GUI
     /// </summary>
     public partial class MainPage : ContentPage
     {
-        private readonly char[] columns = "ABCDEFGHIJ".ToArray();
-        private readonly int rows = 10;
+        private readonly char[] columns = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".ToArray();
+        private readonly int rows = 99;
         private Spreadsheet sheet = new(s => true, s => s.ToUpper(), "six");
         private Dictionary<string, Entry> entries = new Dictionary<string, Entry>();
         private string lastSavedLocation = null;
