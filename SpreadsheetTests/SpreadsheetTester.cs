@@ -229,5 +229,16 @@ namespace SpreadsheetTests
             Spreadsheet ss = new();
             Assert.AreEqual("", ss.GetCellValue("A1"));
         }
+
+        [TestMethod]
+        public void TestFormulaError()
+        {
+            Spreadsheet ss = new();
+            ss.SetContentsOfCell("A1", "3");
+            ss.SetContentsOfCell("A2", "2");
+            ss.SetContentsOfCell("A3", "=A1+A2");
+            Assert.AreEqual(5.0, ss.GetCellValue("A3"));
+        }
+        
     }
 }

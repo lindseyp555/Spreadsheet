@@ -1,4 +1,23 @@
-﻿using SS;
+﻿/// <summary>
+/// Author:    Lindsey Peterson
+/// Partner:   None
+/// Date:      3/2/2023
+/// Course:    CS 3500, University of Utah, School of Computing
+/// Copyright: CS 3500 and Lindsey Peterson - This work may not 
+///            be copied for use in Academic Coursework.
+///
+/// I, Lindsey Peterson, certify that I wrote this code from scratch and
+/// did not copy it in part or whole from another source.  All 
+/// references used in the completion of the assignments are cited 
+/// in my README file.
+///
+/// File Contents
+///
+///    A GUI that uses the Spreadsheet class to simulate a spreadsheet. 
+/// </summary>
+
+using SpreadsheetUtilities;
+using SS;
 using System.Data.Common;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
@@ -6,13 +25,18 @@ using static System.Net.Mime.MediaTypeNames;
 
 namespace GUI
 {
+    /// <summary>
+    /// A GUI class for the spreadsheet functionality in the rest of the spreadsheet project.
+    /// </summary>
     public partial class MainPage : ContentPage
     {
         private readonly char[] columns = "ABCDEFGHIJ".ToArray();
         private readonly int rows = 15;
-        private Spreadsheet sheet = new();
-        private Entry[,] cells = new Entry[10, 15];
+        private Spreadsheet sheet = new(s => true, s => s.ToUpper(), "six");
         private Dictionary<string, Entry> entries = new Dictionary<string, Entry>();
+        private Dictionary<char, int> alphabet; //holds the numerical place in the alphabet of each letter
+
+        public object FileSaver { get; private set; }
 
         private delegate void Clear();
 
@@ -20,18 +44,25 @@ namespace GUI
 
         public delegate void ActionOnFocused(char column, int row, string contents);
 
+        /// <summary>
+        /// Sets up the spreadsheet window.
+        /// </summary>
         public MainPage()
         {
-            InitializeComponent();
-            /*for (int i = 0; i < columns.Length; i++)
+            ///this block of text setting up the alphabet dictionary is meant for usage in the 
+            ///convert letter to number helper method. I am setting up the dictionary here to keep the complexity
+            ///of the helper method down. Simply, there's no reason to make a new dictionary every
+            ///time the user hits enter.
+            int i = 0;
+            Dictionary<char, int> alphabet = new();
+            foreach (var letter in columns)
             {
-                for (int j = 0; j < rows; j++)
-                {
-                    cells[i, j] = new Entry(columns[i], j + 1, handleCellChanged, handleCellFocused);
-                }
-            }*/
+                alphabet.Add(letter, i++);
+            }
+
+
+            InitializeComponent();
             InitializeGrid();
-            //cells[0, 0].Focus();
         }
 
         /// <summary>
@@ -39,9 +70,26 @@ namespace GUI
         /// </summary>
         private void FileMenuNew(object sender, EventArgs e)
         {
+            if (sheet.Changed)
+            {
+                //warning
+            }
+            entries = new();
             Grid.Clear();
             TopLabels.Clear();
             InitializeGrid();
+        }
+
+        /// <summary>
+        /// An event handler for saving the current state of the spreadsheet object.
+        /// </summary>
+        private async void FileMenuSave(object sender, EventArgs e)
+        {
+            FileResult? file = await FilePicker.Default.PickAsync();
+            if (file != null)
+            {
+                sheet.Save(file.ToString());
+            }
         }
 
         /// <summary>
@@ -49,49 +97,74 @@ namespace GUI
         /// </summary>
         private async void FileMenuOpenAsync(object sender, EventArgs e)
         {
+            if (sheet.Changed)
+            {
+                //warning
+            }
             FileResult? file = await FilePicker.Default.PickAsync();
             if (file != null)
             {
-                string fileContents = File.ReadAllText(file.FullPath);
-                
-            }
-            else
-            {
-                throw new Exception(); //replace with the right thing later
+                sheet = new Spreadsheet(file.ToString(), s => true, s => s.ToUpper(), "six");
             }
         }
 
+        /// <summary>
+        /// An event handler for the opening of a spreadsheet. Focuses cell A1.
+        /// </summary>
+        private void HandleLoaded(object sender, EventArgs e)
+        {
+            entries["A1"].Focus();
+        }
+
+        /// <summary>
+        /// An event handler for when a cell's contents are entered. Resets any cells whose values
+        /// depend on the value of the reentered cell and finally, switches focus to the cell below.
+        /// </summary>
         private void OnCompleted(object sender, EventArgs e)
         {
-            // setcontents of cell using selectedCell.name and sender.text as params
-            // get return of that method, loop over it, index entry dic with those names and set each entries text to ss.getcellvalue(s)
+            Entry temp = (Entry)sender;
+            string contents = temp.Text;
+            string currentCell = selectedCell.Text;
+            List<string> cellsToRecalc = sheet.SetContentsOfCell(currentCell, contents).ToList();
+            foreach (string cell in cellsToRecalc)
+            {
+                entries[cell].Text = sheet.GetCellValue(cell).ToString();
+            }
+            int nextRow = int.Parse(currentCell[1..]) + 1;
+            if (nextRow <= rows)
+            {
+                entries[currentCell[0].ToString() + nextRow.ToString()].Focus();
+            }
         }
 
+        /// <summary>
+        /// An event handler for when a new cell is focused. Changes the header at the top to the
+        /// contents and name of the new selected cell.
+        /// </summary>
         private void OnFocus(object sender, EventArgs e)
         {
             Entry temp = (Entry)sender;
 
             string name = temp.StyleId;
-
             selectedCell.Text = name;
-            
+            var contents = sheet.GetCellContents(name);
+            if (contents is Formula)
+            {
+                selectedCellEntry.Text = "=" + contents.ToString();
+            }
+            else
+            {
+                selectedCellEntry.Text = contents.ToString();
+            }
         }
 
+        /// <summary>
+        /// A helper method for switching column letter to a numerical value. This is used in 
+        /// the cell entry completed handler method.
+        /// </summary>
         private int ChangeColumnToNumber(char column)
         {
-            int i = 0;
-            Dictionary<char, int> alphabet = new();
-            foreach (var letter in columns)
-            {
-                alphabet.Add(letter, i++);
-            }
             return alphabet[column];
-        }
-
-        void handleCellFocused(char column, int row, string contents)
-        {
-            selectedCell.Text = column + (row+1).ToString();
-            selectedCellEntry.Text = contents;
         }
 
         /// <summary>
@@ -99,6 +172,7 @@ namespace GUI
         /// </summary>
         public void InitializeGrid()
         {
+            ///create header at the top with the currently selected cell and contents.
             TopLabels.Add(
                 new Border
                 {
@@ -112,6 +186,7 @@ namespace GUI
                 }
                 );
 
+            ///create letter headers at the tops of the columns
             foreach (var label in columns)
             {
                 TopLabels.Add(
@@ -132,6 +207,7 @@ namespace GUI
                     }); ;
             }
 
+            ///creates the row labels on the side of the sheet
             for (int row = 0; row < rows; row++)
             {
                 var horiz = new HorizontalStackLayout();
@@ -152,32 +228,22 @@ namespace GUI
                         }
                     });
 
+                ///Creates the inside grid of editable blocks
                 foreach (var label in columns)
                 {
                     var entry = new Entry
                     {
                         Text = $"",
                         WidthRequest = 75,
-                        StyleId = $"{label}{row}"
+                        StyleId = $"{label}{row+1}"
                     };
 
                     entry.Completed += OnCompleted;
                     entry.Focused += OnFocus;
 
                     entries.Add(entry.StyleId, entry);
-
-                    horiz.Add(new Border
-                    {
-                        Stroke = Color.FromRgb(0, 0, 0),
-                        StrokeThickness = 1,
-                        HeightRequest = 30,
-                        WidthRequest = 75,
-                        Content = entry
-                    });
-            //sheet.SetContentsOfCell(entry.StyleId, entry.Text);
-            
+                    horiz.Add(entry);
                 }
-
                 Grid.Add(horiz);
             }
             ;

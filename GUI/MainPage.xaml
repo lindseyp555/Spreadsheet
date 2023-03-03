@@ -6,6 +6,7 @@
     <ContentPage.MenuBarItems>
         <MenuBarItem Text="File">
             <MenuFlyoutItem Text="New" Clicked="FileMenuNew" />
+            <MenuFlyoutItem Text="Save" Clicked="FileMenuSave" />
             <MenuFlyoutItem Text="Open" Clicked="FileMenuOpenAsync" />
         </MenuBarItem>
     </ContentPage.MenuBarItems>
@@ -22,6 +23,7 @@
                            WidthRequest="100"/>
                     <Entry
                         x:Name="selectedCellEntry"
+                        Completed="OnCompleted"
                         WidthRequest="200" />
                 </HorizontalStackLayout>
             </Border>
@@ -42,7 +44,8 @@
                                          BackgroundColor="LightBlue">
                     </VerticalStackLayout>
                     <VerticalStackLayout x:Name="Grid"
-                                         BackgroundColor="LightGoldenrodYellow">
+                                         Loaded="HandleLoaded"
+                                         BackgroundColor="Lavender">
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
             </ScrollView>
