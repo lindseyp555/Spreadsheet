@@ -9,7 +9,9 @@ Copyright: CS 3500 and Lindsey Peterson. This work may not be copied for use in 
 
 #Comments to evaluators:
 
+
 #Assignment specific topics:
+XML, MAUI, event handling
 
 #Consulted peers:
 Emma Luk

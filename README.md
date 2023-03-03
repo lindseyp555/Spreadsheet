@@ -4,7 +4,7 @@ Start date: 14-Jan-2023
 Course: CS 3500, University of Utah, School of Computing
 Github ID: lindseyp555
 Repo: https://github.com/uofu-cs3500-spring23/spreadsheet-lindseyp555
-Commit Date: 19-Feb-2023
+Commit Date: 3-Mar-2023
 Solution: Spreadsheet
 Copyright: CS 3500 and Lindsey Peterson. This work may not be copied for use in Academic Coursework.
 
@@ -22,6 +22,7 @@ Assignment 2: predicted time: 10 hours Actual time: approx 3 hours implementing 
 Assignment 3: predicted time: 8 hours Actual time: approx 4 hours implementing and 4 hours debugging
 Assignment 4: predicted time: 8 hours Actual time: approx 4 hours implementing and 3 hours debugging and getting help from TAs
 Assignment 5: predicted time: 10 hours Actual time: approx 5 hours implementing and 6 hours debugging
+Assignment 6: predicted time: 12 hours Actual time: approx 14 hours
 
 #Examples of good software practice
 Complexity: cell class holds the value of a cell which is updated by SetContentsOfCell. This makes it so the get value method

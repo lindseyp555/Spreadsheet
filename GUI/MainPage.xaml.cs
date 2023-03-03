@@ -20,6 +20,7 @@ using SpreadsheetUtilities;
 using SS;
 using System.Data.Common;
 using System.Diagnostics;
+using System.Reflection.Metadata.Ecma335;
 using System.Text.RegularExpressions;
 using static System.Net.Mime.MediaTypeNames;
 
@@ -31,10 +32,9 @@ namespace GUI
     public partial class MainPage : ContentPage
     {
         private readonly char[] columns = "ABCDEFGHIJ".ToArray();
-        private readonly int rows = 15;
+        private readonly int rows = 10;
         private Spreadsheet sheet = new(s => true, s => s.ToUpper(), "six");
         private Dictionary<string, Entry> entries = new Dictionary<string, Entry>();
-        private Dictionary<char, int> alphabet; //holds the numerical place in the alphabet of each letter
 
         public object FileSaver { get; private set; }
 
@@ -49,18 +49,6 @@ namespace GUI
         /// </summary>
         public MainPage()
         {
-            ///this block of text setting up the alphabet dictionary is meant for usage in the 
-            ///convert letter to number helper method. I am setting up the dictionary here to keep the complexity
-            ///of the helper method down. Simply, there's no reason to make a new dictionary every
-            ///time the user hits enter.
-            int i = 0;
-            Dictionary<char, int> alphabet = new();
-            foreach (var letter in columns)
-            {
-                alphabet.Add(letter, i++);
-            }
-
-
             InitializeComponent();
             InitializeGrid();
         }
@@ -68,16 +56,30 @@ namespace GUI
         /// <summary>
         /// Creates a new, empty spreadsheet in place of the one that was open before.
         /// </summary>
-        private void FileMenuNew(object sender, EventArgs e)
+        private async void FileMenuNew(object sender, EventArgs e)
         {
             if (sheet.Changed)
             {
-                //warning
+                bool userContinue = await DisplayAlert(
+                    "warning",
+                    "This action will get rid of your current data, do you want to continue?",
+                    "yes",
+                    "no");
+                if (userContinue)
+                {
+                    entries = new();
+                    Grid.Clear();
+                    TopLabels.Clear();
+                    InitializeGrid();
+                }
             }
-            entries = new();
-            Grid.Clear();
-            TopLabels.Clear();
-            InitializeGrid();
+            else
+            {
+                entries = new();
+                Grid.Clear();
+                TopLabels.Clear();
+                InitializeGrid();
+            }
         }
 
         /// <summary>
@@ -85,10 +87,12 @@ namespace GUI
         /// </summary>
         private async void FileMenuSave(object sender, EventArgs e)
         {
-            FileResult? file = await FilePicker.Default.PickAsync();
+            var file = await DisplayPromptAsync("Enter file location", "give a location to save", "OK", "Cancel", default, -1, 
+                default, "");
             if (file != null)
             {
-                sheet.Save(file.ToString());
+                string path = Environment.GetFolderPath(Environment.SpecialFolder.Desktop) + @"\";
+                sheet.Save(path + file.ToString());
             }
         }
 
@@ -99,12 +103,27 @@ namespace GUI
         {
             if (sheet.Changed)
             {
-                //warning
+                bool userContinue = await DisplayAlert(
+                    "warning",
+                    "This action will get rid of your current data, do you want to continue?",
+                    "yes",
+                    "no");
+                if (userContinue)
+                {
+                    FileResult? file = await FilePicker.Default.PickAsync();
+                    if (file != null && file.FileName.EndsWith(".sprd"))
+                    {
+                        sheet = new Spreadsheet(file.FileName, s => true, s => s.ToUpper(), "six");
+                    }
+                }
             }
-            FileResult? file = await FilePicker.Default.PickAsync();
-            if (file != null)
+            else
             {
-                sheet = new Spreadsheet(file.ToString(), s => true, s => s.ToUpper(), "six");
+                FileResult? file = await FilePicker.Default.PickAsync();
+                if (file != null && file.FileName.EndsWith(".sprd"))
+                {
+                    sheet = new Spreadsheet(file.FileName, s => true, s => s.ToUpper(), "six");
+                }
             }
         }
 
@@ -120,21 +139,39 @@ namespace GUI
         /// An event handler for when a cell's contents are entered. Resets any cells whose values
         /// depend on the value of the reentered cell and finally, switches focus to the cell below.
         /// </summary>
-        private void OnCompleted(object sender, EventArgs e)
+        private async void OnCompleted(object sender, EventArgs e)
         {
+            List<string> cellsToRecalc = new();
             Entry temp = (Entry)sender;
             string contents = temp.Text;
             string currentCell = selectedCell.Text;
-            List<string> cellsToRecalc = sheet.SetContentsOfCell(currentCell, contents).ToList();
-            foreach (string cell in cellsToRecalc)
+            try
             {
-                entries[cell].Text = sheet.GetCellValue(cell).ToString();
+                cellsToRecalc = sheet.SetContentsOfCell(currentCell, contents).ToList();
+                foreach (string cell in cellsToRecalc)
+                {
+                    entries[cell].Text = sheet.GetCellValue(cell).ToString();
+                }
+                int nextRow = int.Parse(currentCell[1..]) + 1;
+                if (nextRow <= rows)
+                {
+                    entries[currentCell[0].ToString() + nextRow.ToString()].Focus();
+                }
             }
-            int nextRow = int.Parse(currentCell[1..]) + 1;
-            if (nextRow <= rows)
+            catch
             {
-                entries[currentCell[0].ToString() + nextRow.ToString()].Focus();
+                bool badInput = await DisplayAlert(
+                    "Warning",
+                    "Inserted an invalid input to the spreadsheet, would you like to continue?",
+                    "Yes",
+                    "No");
+                if (badInput)
+                {
+                    sheet.SetContentsOfCell(currentCell, "");
+                    entries[currentCell].Text = "";
+                }
             }
+            
         }
 
         /// <summary>
@@ -147,6 +184,7 @@ namespace GUI
 
             string name = temp.StyleId;
             selectedCell.Text = name;
+            selectedCellValue.Text = sheet.GetCellValue(name).ToString();
             var contents = sheet.GetCellContents(name);
             if (contents is Formula)
             {
@@ -156,15 +194,6 @@ namespace GUI
             {
                 selectedCellEntry.Text = contents.ToString();
             }
-        }
-
-        /// <summary>
-        /// A helper method for switching column letter to a numerical value. This is used in 
-        /// the cell entry completed handler method.
-        /// </summary>
-        private int ChangeColumnToNumber(char column)
-        {
-            return alphabet[column];
         }
 
         /// <summary>

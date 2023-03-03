@@ -1,4 +1,19 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
+<!--
+Author:    Lindsey Peterson
+Partner:   None
+Date:      3/2/2023
+Course:    CS 3500, University of Utah, School of Computing
+Copyright: CS 3500 and Lindsey Peterson - This work may not 
+           be copied for use in Academic Coursework.
+I, Lindsey Peterson, certify that I wrote this code from scratch and
+did not copy it in part or whole from another source.  All 
+references used in the completion of the assignments are cited 
+in my README file.
+
+File Contents
+    xml to set up the structure of the spreadsheet.
+    -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="GUI.MainPage">
@@ -20,6 +35,8 @@
                 HeightRequest="40">
                 <HorizontalStackLayout>
                     <Label x:Name="selectedCell"
+                           WidthRequest="100"/>
+                    <Label x:Name="selectedCellValue"
                            WidthRequest="100"/>
                     <Entry
                         x:Name="selectedCellEntry"
