@@ -35,6 +35,7 @@ namespace GUI
         private readonly int rows = 10;
         private Spreadsheet sheet = new(s => true, s => s.ToUpper(), "six");
         private Dictionary<string, Entry> entries = new Dictionary<string, Entry>();
+        private string lastSavedLocation = null;
 
         public object FileSaver { get; private set; }
 
@@ -67,19 +68,25 @@ namespace GUI
                     "no");
                 if (userContinue)
                 {
-                    entries = new();
-                    Grid.Clear();
-                    TopLabels.Clear();
-                    InitializeGrid();
+                    ClearAllData();
                 }
             }
             else
             {
-                entries = new();
-                Grid.Clear();
-                TopLabels.Clear();
-                InitializeGrid();
+                ClearAllData();
             }
+        }
+
+        /// <summary>
+        /// A helper method for creating a new, blank spreadsheet. Gets rid of all pre-existing data.
+        /// </summary>
+        private void ClearAllData()
+        {
+            entries = new();
+            sheet = new(s => true, s => s.ToUpper(), "six");
+            Grid.Clear();
+            TopLabels.Clear();
+            InitializeGrid();
         }
 
         /// <summary>
@@ -91,8 +98,30 @@ namespace GUI
                 default, "");
             if (file != null)
             {
-                string path = Environment.GetFolderPath(Environment.SpecialFolder.Desktop) + @"\";
-                sheet.Save(path + file.ToString());
+                if (file.ToString().EndsWith(".sprd"))
+                {
+                    if (file.ToString() != lastSavedLocation)
+                    {
+                        bool userContinue = await DisplayAlert("warning",
+                        "This action may overwrite an existing file, do you want to continue?",
+                        "yes",
+                        "no");
+                        if (userContinue)
+                        {
+                            string path = Environment.GetFolderPath(Environment.SpecialFolder.Desktop) + @"\";
+                            sheet.Save(path + file.ToString());
+                        }
+                    }
+                    else
+                    {
+                        string path = Environment.GetFolderPath(Environment.SpecialFolder.Desktop) + @"\";
+                        sheet.Save(path + file.ToString());
+                    }
+                }
+                else
+                {
+                    await DisplayAlert("Warning", "File type was not valid. Select a file with the extension .sprd.", "OK");
+                }
             }
         }
 
@@ -110,19 +139,37 @@ namespace GUI
                     "no");
                 if (userContinue)
                 {
-                    FileResult? file = await FilePicker.Default.PickAsync();
-                    if (file != null && file.FileName.EndsWith(".sprd"))
-                    {
-                        sheet = new Spreadsheet(file.FileName, s => true, s => s.ToUpper(), "six");
-                    }
+                    LoadNewFile();
                 }
             }
             else
             {
-                FileResult? file = await FilePicker.Default.PickAsync();
-                if (file != null && file.FileName.EndsWith(".sprd"))
+                LoadNewFile();
+            }
+        }
+
+        /// <summary>
+        /// A helper method for opening a saved file. Gives a message to the user if the file selected is not 
+        /// the right type.
+        /// </summary>
+        private async void LoadNewFile()
+        {
+            FileResult? file = await FilePicker.Default.PickAsync();
+            if (file != null)
+            {
+                if (file.FileName.EndsWith(".sprd"))
                 {
-                    sheet = new Spreadsheet(file.FileName, s => true, s => s.ToUpper(), "six");
+                    sheet = new Spreadsheet(file.FullPath, s => true, s => s.ToUpper(), "six");
+                    foreach (var cell in sheet.GetNamesOfAllNonemptyCells())
+                    {
+                        entries[cell].Text = sheet.GetCellValue(cell).ToString();
+                    }
+                }
+                else
+                {
+                    await DisplayAlert("Warning",
+                    "File is not of the correct type",
+                    "OK");
                 }
             }
         }
@@ -160,16 +207,13 @@ namespace GUI
             }
             catch
             {
-                bool badInput = await DisplayAlert(
+                await DisplayAlert(
                     "Warning",
-                    "Inserted an invalid input to the spreadsheet, would you like to continue?",
-                    "Yes",
-                    "No");
-                if (badInput)
-                {
-                    sheet.SetContentsOfCell(currentCell, "");
-                    entries[currentCell].Text = "";
-                }
+                    "Inserted an invalid equation to the spreadsheet",
+                    "OK");
+                sheet.SetContentsOfCell(currentCell, "");
+                entries[currentCell].Text = "";
+                
             }
             
         }
@@ -199,7 +243,7 @@ namespace GUI
         /// <summary>
         /// Creates an empty spreadsheet grid.
         /// </summary>
-        public void InitializeGrid()
+        private void InitializeGrid()
         {
             ///create header at the top with the currently selected cell and contents.
             TopLabels.Add(
@@ -277,5 +321,27 @@ namespace GUI
             }
             ;
         }
+
+        /// <summary>
+        /// an event handler for when the user clicks the help menu for navigating the spreadsheet.
+        /// </summary>
+        private async void NavigatingSpreadsheetHelp(object sender, EventArgs e)
+        {
+            await DisplayAlert("Navigating the spreadsheet", "To select different cells, you can click on them. To properly change" +
+                "the value of the cell, hit enter when you are done typing. Enter will take you to the cell below the one you just edited." +
+                "Hit tab to go to the cell to the right of the currently selected cell.", "OK");
+        }
+
+        /// <summary>
+        /// an event handler for when the user clicks the help menu for saving spreadsheets.
+        /// </summary>
+        private async void SavingSpreadsheetHelp(object sender, EventArgs e)
+        {
+            await DisplayAlert("Saving spreadsheets", "To save a spreadsheet, click the save option under the file dropdown. Enter the name" +
+                "of the file where you want to save, and make sure it ends with .sprd. File will automatically save to your desktop folder. " +
+                "Do not enter the full path, just the name of the file itself. You can also open a file with the open button under the file dropdown." +
+                "This option will trigger the file explorer, and you can select it that way. To make a new empty spreadsheet, click new.", "OK");
+        }
+        
     }
 }

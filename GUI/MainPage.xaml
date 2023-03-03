@@ -24,6 +24,10 @@ File Contents
             <MenuFlyoutItem Text="Save" Clicked="FileMenuSave" />
             <MenuFlyoutItem Text="Open" Clicked="FileMenuOpenAsync" />
         </MenuBarItem>
+        <MenuBarItem Text="Help">
+            <MenuFlyoutItem Text="Navigating spreadsheet" Clicked="NavigatingSpreadsheetHelp" />
+            <MenuFlyoutItem Text="Saving a spreadsheet" Clicked="SavingSpreadsheetHelp" />
+        </MenuBarItem>
     </ContentPage.MenuBarItems>
 
     <ScrollView>
